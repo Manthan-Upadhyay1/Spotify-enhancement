@@ -3,11 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "description": "Resonance - a Spotify UX enhancement prototype (Smart Library & Intelligent Queue) built with the MERN stack + GSAP",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "install:all": "npm install && npm install --prefix server && npm install --prefix client",
     "seed": "npm run seed --prefix server",
     "dev": "concurrently -n api,web -c green,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
-    "build": "npm run build --prefix client",
+    "build": "npm install --prefix server --omit=dev && npm install --prefix client --include=dev && npm run build --prefix client",
     "start": "npm start --prefix server"
   },
   "devDependencies": {

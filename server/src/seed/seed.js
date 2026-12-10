@@ -28,14 +28,45 @@ import { toSnapshot } from '../services/track.service.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MEDIA_DIR = path.resolve(__dirname, '../../media');
 
+const MP3_BYTE_LENGTHS = {
+  'Aaj Ki Raat (TaBiz Melodic Techno Remix) Madhubanti Bagchi X TaBiz.mp3': 16111540,
+  'Aankhon Se Tune Kya Keh Diya (TaBiz EDM Mix).mp3': 21863161,
+  'Ae Ajnabi X Love Is Gone (TaBiz Mashup Mix).mp3': 19998825,
+  'Arabic Kuthu - Halamithi Habibo (TaBiz Remix).mp3': 12594423,
+  'Chaar Bottle Vodka (TaBiz Party Animal Mix) Yo Yo Honey Singh X TaBiz.mp3': 13998295,
+  'Chand Sifarish (TaBiz Progressive House Mix) KSHMR X Kailash Kher X Shaan X TaBiz.mp3': 14388238,
+  'Dekha Tujhe To (Cyberpunk Remix).mp3': 17635506,
+  'Dil Ibaadat (TaBiz Cyberpunk Remix).mp3': 21626612,
+  'Jehda Nasha Remix (TaBiz Mashup Mix) EDM Edition.mp3': 12898561,
+  'Jhalak Dikhhla Jaa (TaBiz Remix) Private Party Edition.mp3': 15765548,
+  'Kabhi Haa Kabhi Naa X Dj Got Is Falling In Love Again (TaBiz Mashup Mix).mp3': 17720537,
+  'Kaho Na Kaho (TaBiz EDM Remix) Ft. Tasleema Nasreen Khan.mp3': 12910806,
+  'KGF - Gali Gali (TaBiz Dubstep Remix) TaBiz X Zomboy.mp3': 11166933,
+  'Kya Mujhe Pyar Hai (TaBiz Another Love Mix).mp3': 19194638,
+  'Kyaa Baat Haii 2.0 Remix (TaBiz Mashup Mix).mp3': 6401035,
+  'Muhmmad Samie - Tera Aastan (TaBiz Remix).mp3': 35760601,
+  'Ramta Jogi (TaBiz Remix).mp3': 31016688,
+  'Saiyaan Ji (TaBiz Club Mix) Yo Yo Honey Singh X Danny Brown X TaBiz.mp3': 14850255,
+  'Silsila Ye Chahat Ka (TaBiz Broken Love Mix) TaBiz X Shreya Ghoshal.mp3': 12535969,
+  'TaBiz - Dum Maro Dum (Ft. Falu).mp3': 13268561,
+  'TaBiz X Martin Garrix - Tum Mile (TaBiz Love Reprise) EDM Edition.mp3': 10380460,
+  'Titliaan Warga Remix (TaBiz Mashup Mix).mp3': 8358279,
+  'Yaar Naa Miley (TaBiz EDM Remix) Yo Yo Honey Singh X TaBiz.mp3': 13901528,
+  'Yo Yo Honey Singh - Moscow Mashuka (TaBiz Remix).mp3': 14099559,
+  'Zara Zara (TaBiz Erotic Love Mix) Heartbeat Edition.mp3': 27540575,
+};
+
 function estimateMp3DurationMs(filename) {
+  let bytes = MP3_BYTE_LENGTHS[filename] || 0;
   try {
     const stat = fs.statSync(path.join(MEDIA_DIR, filename));
-    // Approximate duration for ~320kbps MP3 (40 KB/sec), clamped cleanly
-    return Math.max(120_000, Math.min(600_000, Math.round((stat.size / 40_000) * 1000)));
+    if (stat.size > 0) bytes = stat.size;
   } catch {
-    return 240_000;
+    // Fallback to known byte size when local media directory is omitted in cloud builds
   }
+  if (!bytes) return 240_000;
+  // Approximate duration for ~320kbps MP3 (40 KB/sec), clamped cleanly
+  return Math.max(120_000, Math.min(600_000, Math.round((bytes / 40_000) * 1000)));
 }
 
 function makeCover(seed, imageFile, glyph = 'disc') {
@@ -94,8 +125,16 @@ const TRACK_SPECS = [
   ['Aaj Ki Raat (Club Edit)', 3, 0, 126, 86, 66, ['late-night', 'party'], ['Bollywood', 'Club'], 2025, 'Club Edit', 'ISRC-BOL-001', 'Aaj Ki Raat (TaBiz Melodic Techno Remix) Madhubanti Bagchi X TaBiz.mp3', '13_chill_zone.jpg'],
 ];
 
-async function seed() {
-  await connectDB();
+export async function seedDatabase({ onlyIfEmpty = false, manageConnection = false } = {}) {
+  if (manageConnection) await connectDB();
+
+  if (onlyIfEmpty) {
+    const existingUsers = await User.countDocuments();
+    if (existingUsers > 0) {
+      await Track.syncIndexes().catch(() => {});
+      return false;
+    }
+  }
 
   await Promise.all([
     User.deleteMany({}),
@@ -446,10 +485,14 @@ async function seed() {
   console.log(
     `[seed] Bollywood catalog seeded! Users: alex / maya (password: demo1234) · Artists: ${artists.length} · Albums: ${albums.length} · Tracks: ${tracks.length} · Playlists: 6`
   );
-  await mongoose.disconnect();
+  if (manageConnection) await mongoose.disconnect();
+  return true;
 }
 
-seed().catch((err) => {
-  console.error('[seed] failed:', err);
-  process.exit(1);
-});
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  seedDatabase({ manageConnection: true }).catch((err) => {
+    console.error('[seed] failed:', err);
+    process.exit(1);
+  });
+}

@@ -6,17 +6,30 @@ import { hashToken, signAccessToken, signRefreshToken, verifyRefreshToken } from
 import { PlaybackSession } from '../../models/index.js';
 
 const REFRESH_COOKIE = 'rs_refresh';
-const cookieOpts = () => ({
-  httpOnly: true,
-  secure: isProd,
-  sameSite: 'lax',
-  path: '/api/auth',
-  maxAge: env.REFRESH_TTL_DAYS * 24 * 3600 * 1000,
-});
+const cookieOpts = (req) => {
+  const isHttps = Boolean(req?.secure || req?.headers?.['x-forwarded-proto'] === 'https');
+  return {
+    httpOnly: true,
+    secure: isHttps || env.CROSS_SITE_COOKIES,
+    sameSite: env.CROSS_SITE_COOKIES ? 'none' : 'lax',
+    path: '/api/auth',
+    maxAge: env.REFRESH_TTL_DAYS * 24 * 3600 * 1000,
+  };
+};
 
-const AVATAR_COLORS = ['#1ED760', '#A78BFA', '#38BDF8', '#F472B6', '#FB923C', '#FACC15'];
+const clearCookieOpts = (req) => {
+  const opts = cookieOpts(req);
+  return {
+    httpOnly: opts.httpOnly,
+    secure: opts.secure,
+    sameSite: opts.sameSite,
+    path: opts.path,
+  };
+};
 
-async function issueTokens(res, user) {
+const AVATAR_COLORS = ['#3B82F6', '#60A5FA', '#38BDF8', '#93C5FD', '#818CF8', '#9DA3AE'];
+
+async function issueTokens(req, res, user) {
   const accessToken = signAccessToken(user);
   const refreshToken = signRefreshToken(user);
   const expiresAt = new Date(Date.now() + env.REFRESH_TTL_DAYS * 24 * 3600 * 1000);
@@ -26,7 +39,7 @@ async function issueTokens(res, user) {
       $push: { refreshTokens: { $each: [{ tokenHash: hashToken(refreshToken), expiresAt }], $slice: -10 } },
     }
   );
-  res.cookie(REFRESH_COOKIE, refreshToken, cookieOpts());
+  res.cookie(REFRESH_COOKIE, refreshToken, cookieOpts(req));
   return accessToken;
 }
 
@@ -43,7 +56,7 @@ export async function register(req, res) {
     preferences: { homeLayout: DEFAULT_HOME_LAYOUT },
   });
   await PlaybackSession.create({ userId: user._id });
-  const accessToken = await issueTokens(res, user);
+  const accessToken = await issueTokens(req, res, user);
   res.status(201).json({ user: user.toPublic(), accessToken });
 }
 
@@ -54,7 +67,7 @@ export async function login(req, res) {
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     throw ApiError.unauthorized('Incorrect username/email or password');
   }
-  const accessToken = await issueTokens(res, user);
+  const accessToken = await issueTokens(req, res, user);
   res.json({ user: user.toPublic(), accessToken });
 }
 
@@ -75,10 +88,10 @@ export async function refresh(req, res) {
     { new: true }
   );
   if (!user) {
-    res.clearCookie(REFRESH_COOKIE, { path: '/api/auth' });
+    res.clearCookie(REFRESH_COOKIE, clearCookieOpts(req));
     throw ApiError.unauthorized('Session revoked');
   }
-  const accessToken = await issueTokens(res, user);
+  const accessToken = await issueTokens(req, res, user);
   res.json({ user: user.toPublic(), accessToken });
 }
 
@@ -88,7 +101,7 @@ export async function logout(req, res) {
     const tokenHash = hashToken(token);
     await User.updateOne({ 'refreshTokens.tokenHash': tokenHash }, { $pull: { refreshTokens: { tokenHash } } }).catch(() => {});
   }
-  res.clearCookie(REFRESH_COOKIE, { path: '/api/auth' });
+  res.clearCookie(REFRESH_COOKIE, clearCookieOpts(req));
   res.json({ ok: true });
 }
 
