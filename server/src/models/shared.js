@@ -2,12 +2,13 @@ import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 
-/** Reusable sub-schema: generated gradient artwork (no external image dependency). */
+/** Reusable sub-schema: cover artwork (imageUrl + gradient fallback). */
 export const coverSchema = new Schema(
   {
     from: String,
     to: String,
     glyph: { type: String, default: 'disc' },
+    imageUrl: String,
   },
   { _id: false }
 );

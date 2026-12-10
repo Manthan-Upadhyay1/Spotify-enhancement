@@ -41,28 +41,28 @@ export function ArtistPage() {
   return (
     <div className="space-y-8 pb-8">
       <div
-        className="rounded-2xl p-6 md:p-8 border border-white/[0.08]"
-        style={{ background: `linear-gradient(135deg, ${artist.cover?.from || '#8B7CF6'}38 0%, #12151B 75%)` }}
+        className="rounded-2xl p-6 md:p-8 border border-white/[0.07]"
+        style={{ background: `linear-gradient(135deg, ${artist.cover?.from || '#3B82F6'}22 0%, #15171C 75%)` }}
       >
         <div className="flex flex-col sm:flex-row sm:items-end gap-6">
-          <Artwork cover={artist.cover} size="lg" rounded="rounded-full" className="shadow-2xl" />
+          <Artwork cover={artist.cover} size="lg" rounded="rounded-full" className="shadow-xl" />
           <div className="space-y-2">
             {artist.verified && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#38BDF8]">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#93C5FD]">
                 <BadgeCheck size={15} /> Verified Artist
               </span>
             )}
             <h1 className="text-3xl md:text-5xl font-extrabold text-white">{artist.name}</h1>
-            <p className="text-xs md:text-sm text-[#A1ABB8]">
+            <p className="text-xs md:text-sm text-[#9DA3AE]">
               {formatNumber(artist.monthlyListeners)} monthly listeners · {artist.genres?.join(' · ')}
             </p>
-            {artist.bio && <p className="text-xs text-[#748091] max-w-xl">{artist.bio}</p>}
+            {artist.bio && <p className="text-xs text-[#6B7280] max-w-xl">{artist.bio}</p>}
             <div className="flex flex-wrap gap-2.5 pt-2">
               <button
                 type="button"
                 disabled={!topTracks.length}
                 onClick={() => playContext(topTracks, 0, { type: 'artist', id: artist._id, name: artist.name })}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1ED760] hover:bg-[#2EE570] text-[#07140C] font-bold text-xs"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white font-semibold text-xs"
               >
                 <Play size={15} fill="currentColor" /> Play Top Tracks
               </button>
@@ -71,7 +71,7 @@ export function ArtistPage() {
                 onClick={toggleFollow}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white font-semibold text-xs"
               >
-                {savedRes?.saved ? <UserCheck size={14} className="text-[#1ED760]" /> : <UserPlus size={14} />}
+                {savedRes?.saved ? <UserCheck size={14} className="text-[#3B82F6]" /> : <UserPlus size={14} />}
                 {savedRes?.saved ? 'Following' : 'Follow'}
               </button>
             </div>

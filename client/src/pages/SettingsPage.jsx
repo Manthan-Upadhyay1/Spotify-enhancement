@@ -32,19 +32,19 @@ export function SettingsPage() {
         <p className="text-xs text-[#A1ABB8] mt-1">Control queue safety, accessibility motion, and cross-device sync.</p>
       </div>
 
-      <div className="studio-panel p-5 space-y-5 bg-[#12151B]">
+      <div className="studio-panel p-5 space-y-5 bg-[#15171C]">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <ShieldCheck size={18} className="text-[#8B7CF6] mt-0.5 shrink-0" />
+            <ShieldCheck size={18} className="text-[#93C5FD] mt-0.5 shrink-0" />
             <div>
               <p className="text-sm font-semibold text-white">Queue Replacement Protection</p>
-              <p className="text-xs text-[#748091]">Ask before playing a new playlist or album clears your manual Up Next queue.</p>
+              <p className="text-xs text-[#6B7280]">Ask before playing a new playlist or album clears your manual Up Next queue.</p>
             </div>
           </div>
           <Switch.Root
             checked={prefs.confirmQueueReplace !== false}
             onCheckedChange={(v) => updatePreferences({ confirmQueueReplace: v })}
-            className="w-10 h-6 rounded-full bg-white/15 data-[state=checked]:bg-[#1ED760] relative transition-colors shrink-0"
+            className="w-10 h-6 rounded-full bg-white/15 data-[state=checked]:bg-[#3B82F6] relative transition-colors shrink-0"
           >
             <Switch.Thumb className="block w-4 h-4 rounded-full bg-white translate-x-1 data-[state=checked]:translate-x-5 transition-transform" />
           </Switch.Root>
@@ -52,16 +52,16 @@ export function SettingsPage() {
 
         <div className="flex items-center justify-between gap-4 pt-4 border-t border-white/[0.06]">
           <div className="flex items-start gap-3">
-            <Sparkles size={18} className="text-[#38BDF8] mt-0.5 shrink-0" />
+            <Sparkles size={18} className="text-[#93C5FD] mt-0.5 shrink-0" />
             <div>
               <p className="text-sm font-semibold text-white">Reduce Motion</p>
-              <p className="text-xs text-[#748091]">Disables GSAP entrance staggers and fly-to-queue animations.</p>
+              <p className="text-xs text-[#6B7280]">Disables GSAP entrance staggers and fly-to-queue animations.</p>
             </div>
           </div>
           <Switch.Root
             checked={Boolean(prefs.reduceMotion)}
             onCheckedChange={(v) => updatePreferences({ reduceMotion: v })}
-            className="w-10 h-6 rounded-full bg-white/15 data-[state=checked]:bg-[#1ED760] relative transition-colors shrink-0"
+            className="w-10 h-6 rounded-full bg-white/15 data-[state=checked]:bg-[#3B82F6] relative transition-colors shrink-0"
           >
             <Switch.Thumb className="block w-4 h-4 rounded-full bg-white translate-x-1 data-[state=checked]:translate-x-5 transition-transform" />
           </Switch.Root>
@@ -70,7 +70,7 @@ export function SettingsPage() {
         <div className="flex items-center justify-between gap-4 pt-4 border-t border-white/[0.06]">
           <div>
             <p className="text-sm font-semibold text-white">Reset Home Feed Layout</p>
-            <p className="text-xs text-[#748091]">Restore default order and show all sections.</p>
+            <p className="text-xs text-[#6B7280]">Restore default order and show all sections.</p>
           </div>
           <button
             type="button"
@@ -86,11 +86,11 @@ export function SettingsPage() {
       </div>
 
       {/* Connected devices */}
-      <div className="studio-panel p-5 space-y-3 bg-[#12151B]">
+      <div className="studio-panel p-5 space-y-3 bg-[#15171C]">
         <h2 className="text-sm font-bold text-white flex items-center gap-2">
-          <Laptop size={16} className="text-[#1ED760]" /> Active Browser Sessions
+          <Laptop size={16} className="text-[#93C5FD]" /> Active Browser Sessions
         </h2>
-        <p className="text-xs text-[#748091]">Open another tab or browser window logged into the same user to test live WebSocket queue sync.</p>
+        <p className="text-xs text-[#6B7280]">Open another tab or browser window logged into the same user to test live WebSocket queue sync.</p>
         <div className="space-y-2 pt-1">
           {(devices.length ? devices : [{ deviceId: selfId, name: 'Current Browser', type: 'web' }]).map((d) => {
             const active = d.deviceId === activeDeviceId;
@@ -98,12 +98,12 @@ export function SettingsPage() {
               <div key={d.deviceId} className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                 <div>
                   <p className="text-xs font-semibold text-white">
-                    {d.name} {d.deviceId === selfId && <span className="text-[#1ED760]">(This Tab)</span>}
+                    {d.name} {d.deviceId === selfId && <span className="text-[#93C5FD]">(This Tab)</span>}
                   </p>
-                  <p className="text-[11px] text-[#748091] font-mono">{d.deviceId}</p>
+                  <p className="text-[11px] text-[#6B7280] font-mono">{d.deviceId}</p>
                 </div>
                 {active ? (
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#1ED760]/15 text-[#1ED760]">Active</span>
+                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#1E293B] text-[#93C5FD]">Active</span>
                 ) : (
                   <button
                     type="button"

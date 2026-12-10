@@ -47,7 +47,7 @@ function SortableQueueRow({ item, section, onPlay, onRemove, draggable = false }
       style={style}
       className={cn(
         'group flex items-center gap-2 p-1.5 rounded-xl hover:bg-white/[0.05] transition-colors',
-        isDragging && 'bg-[#212733] shadow-xl ring-1 ring-[#38BDF8]/40 z-20 opacity-95'
+        isDragging && 'bg-[#1F2229] shadow-xl ring-1 ring-[#3B82F6]/40 z-20 opacity-95'
       )}
     >
       {draggable ? (
@@ -127,9 +127,9 @@ export function QueueContent({ fullPage = false }) {
   useEffect(() => {
     if (!glowRef.current) return;
     gsap.to(glowRef.current, {
-      opacity: isPlaying ? 0.28 + audioLevel * 0.35 : 0.14,
-      scale: isPlaying ? 0.96 + audioLevel * 0.12 : 0.95,
-      duration: 0.25,
+      opacity: isPlaying ? 0.16 + audioLevel * 0.1 : 0.08,
+      scale: isPlaying ? 0.96 + audioLevel * 0.06 : 0.95,
+      duration: 0.3,
       ease: 'sine.out',
     });
   }, [audioLevel, isPlaying]);
@@ -154,7 +154,7 @@ export function QueueContent({ fullPage = false }) {
       {/* Header */}
       <div className="px-4 py-3 border-b border-white/[0.06] flex items-center justify-between gap-2 shrink-0">
         {!fullPage ? (
-          <div className="flex items-center gap-1 bg-[#0A0C0F] p-1 rounded-xl border border-white/[0.06]">
+          <div className="flex items-center gap-1 bg-[#0D0E11] p-1 rounded-xl border border-white/[0.07]">
             {[
               ['queue', 'Queue'],
               ['nowPlaying', 'Now Playing'],
@@ -165,12 +165,12 @@ export function QueueContent({ fullPage = false }) {
                 onClick={() => setRightPanelTab(k)}
                 className={cn(
                   'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors',
-                  activeTab === k ? 'bg-[#212733] text-white' : 'text-[#748091] hover:text-[#A1ABB8]'
+                  activeTab === k ? 'bg-[#1F2229] text-white' : 'text-[#6B7280] hover:text-[#9DA3AE]'
                 )}
               >
                 {label}
                 {k === 'queue' && manualQueue.length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-[#38BDF8]/20 text-[#7DD3FC] text-[10px] font-bold tabular-nums">
+                  <span className="px-1.5 py-0.2 rounded-full bg-[#1E293B] text-[#93C5FD] text-[10px] font-bold tabular-nums">
                     {manualQueue.length}
                   </span>
                 )}
@@ -186,7 +186,7 @@ export function QueueContent({ fullPage = false }) {
             type="button"
             title="Save queue as playlist"
             onClick={handleSavePlaylist}
-            className="p-1.5 rounded-lg text-[#A1ABB8] hover:text-[#1ED760] hover:bg-white/[0.06]"
+            className="p-1.5 rounded-lg text-[#9DA3AE] hover:text-[#60A5FA] hover:bg-white/[0.06]"
           >
             <ListPlus size={15} />
           </button>
@@ -194,7 +194,7 @@ export function QueueContent({ fullPage = false }) {
             type="button"
             title="Save snapshot to Queue History"
             onClick={() => saveQueueSnapshot()}
-            className="p-1.5 rounded-lg text-[#A1ABB8] hover:text-[#38BDF8] hover:bg-white/[0.06]"
+            className="p-1.5 rounded-lg text-[#9DA3AE] hover:text-[#93C5FD] hover:bg-white/[0.06]"
           >
             <BookmarkPlus size={15} />
           </button>
@@ -203,7 +203,7 @@ export function QueueContent({ fullPage = false }) {
               type="button"
               aria-label="Close panel"
               onClick={() => setRightPanelOpen(false)}
-              className="p-1.5 rounded-lg text-[#748091] hover:text-white hover:bg-white/[0.06]"
+              className="p-1.5 rounded-lg text-[#6C7382] hover:text-white hover:bg-white/[0.06]"
             >
               <X size={15} />
             </button>
@@ -217,23 +217,23 @@ export function QueueContent({ fullPage = false }) {
             <>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#A1ABB8]">Now Playing</span>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9DA3AE]">Now Playing</span>
                   {isPlaying && (
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#1ED760] bg-[#1ED760]/10 px-2 py-0.5 rounded-full">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1ED760] animate-pulse" />
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#93C5FD] bg-[#1E293B] px-2 py-0.5 rounded-full">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] animate-pulse" />
                       Playing
                     </span>
                   )}
                 </div>
 
-                {/* Full-width square artwork with GSAP audio-reactive ambient glow */}
+                {/* Full-width square artwork with subtle ambient tint */}
                 <div className="relative">
                   <div
                     ref={glowRef}
-                    className="absolute inset-3 rounded-3xl blur-3xl pointer-events-none"
-                    style={{ background: current.track.cover?.from || '#1ED760' }}
+                    className="absolute inset-4 rounded-3xl blur-3xl pointer-events-none"
+                    style={{ background: current.track.cover?.from || '#3B82F6' }}
                   />
-                  <Artwork cover={current.track.cover} size="full" playing={isPlaying} rounded="rounded-2xl" className="relative z-10 shadow-2xl" />
+                  <Artwork cover={current.track.cover} size="full" playing={isPlaying} rounded="rounded-2xl" className="relative z-10 shadow-xl" />
                 </div>
 
                 {/* Prominent Track Title & Artist */}
@@ -271,12 +271,12 @@ export function QueueContent({ fullPage = false }) {
                     aria-label="Track progress"
                     className="relative flex items-center select-none touch-none w-full h-4 group cursor-pointer"
                   >
-                    <Slider.Track className="bg-white/15 relative grow rounded-full h-1.5">
-                      <Slider.Range className="absolute bg-[#1ED760] rounded-full h-full" />
+                    <Slider.Track className="bg-white/15 relative grow rounded-full h-[3px]">
+                      <Slider.Range className="absolute bg-[#3B82F6] rounded-full h-full" />
                     </Slider.Track>
-                    <Slider.Thumb className="block w-3 h-3 bg-white rounded-full shadow opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity focus:outline-none" />
+                    <Slider.Thumb className="block w-2.5 h-2.5 bg-white rounded-full shadow focus:outline-none" />
                   </Slider.Root>
-                  <div className="flex items-center justify-between text-[11px] text-[#A1ABB8] tabular-nums">
+                  <div className="flex items-center justify-between text-[11px] text-[#9DA3AE] tabular-nums">
                     <span>{formatDuration(positionMs)}</span>
                     <span>{formatDuration(current.track.durationMs || 180000)}</span>
                   </div>
@@ -288,7 +288,7 @@ export function QueueContent({ fullPage = false }) {
                     type="button"
                     onClick={toggleShuffle}
                     aria-label="Shuffle"
-                    className={cn('p-1.5 rounded-full transition-colors', shuffle ? 'text-[#1ED760]' : 'text-[#748091] hover:text-white')}
+                    className={cn('p-1.5 rounded-full transition-colors', shuffle ? 'text-[#60A5FA]' : 'text-[#6B7280] hover:text-white')}
                   >
                     <Shuffle size={15} />
                   </button>
@@ -296,31 +296,31 @@ export function QueueContent({ fullPage = false }) {
                     type="button"
                     onClick={prev}
                     aria-label="Previous track"
-                    className="p-2 text-[#D1D8E3] hover:text-white transition-colors"
+                    className="p-2 text-[#D1D5DB] hover:text-white transition-colors"
                   >
-                    <SkipBack size={20} fill="currentColor" />
+                    <SkipBack size={19} fill="currentColor" />
                   </button>
                   <button
                     type="button"
                     onClick={togglePlay}
                     aria-label={isPlaying ? 'Pause' : 'Play'}
-                    className="w-12 h-12 rounded-full bg-[#1ED760] hover:bg-[#2EE570] hover:scale-105 active:scale-95 text-[#07140C] flex items-center justify-center transition-all shadow-[0_0_24px_rgba(30,215,96,0.35)]"
+                    className="w-12 h-12 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white flex items-center justify-center transition-colors shadow-lg"
                   >
-                    {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ml-0.5" />}
+                    {isPlaying ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" className="ml-0.5" />}
                   </button>
                   <button
                     type="button"
                     onClick={next}
                     aria-label="Next track"
-                    className="p-2 text-[#D1D8E3] hover:text-white transition-colors"
+                    className="p-2 text-[#D1D5DB] hover:text-white transition-colors"
                   >
-                    <SkipForward size={20} fill="currentColor" />
+                    <SkipForward size={19} fill="currentColor" />
                   </button>
                   <button
                     type="button"
                     onClick={cycleRepeat}
                     aria-label="Repeat"
-                    className={cn('p-1.5 rounded-full transition-colors', repeat !== 'off' ? 'text-[#1ED760]' : 'text-[#748091] hover:text-white')}
+                    className={cn('p-1.5 rounded-full transition-colors', repeat !== 'off' ? 'text-[#60A5FA]' : 'text-[#6B7280] hover:text-white')}
                   >
                     {repeat === 'track' ? <Repeat1 size={15} /> : <Repeat size={15} />}
                   </button>
@@ -333,14 +333,14 @@ export function QueueContent({ fullPage = false }) {
                   <button
                     type="button"
                     onClick={() => openModal('addToPlaylist', { trackIds: [current.track._id] })}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-semibold text-[#F3F5F8]"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-[#F3F4F6]"
                   >
                     <ListPlus size={14} /> Add to Playlist
                   </button>
                   <button
                     type="button"
                     onClick={() => openModal('tagEditor', { target: 'library', ids: [current.track._id], currentTagIds: [] })}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#8B7CF6]/15 hover:bg-[#8B7CF6]/25 text-xs font-semibold text-[#C4B5FD]"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#1E293B] hover:bg-[#273549] text-xs font-semibold text-[#93C5FD]"
                   >
                     <Tag size={14} /> Tag Track
                   </button>
@@ -348,10 +348,10 @@ export function QueueContent({ fullPage = false }) {
 
                 <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#748091]">Session Context</p>
-                    <p className="text-xs text-[#D1D8E3] truncate">{context?.name || 'Direct Playback'}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Session Context</p>
+                    <p className="text-xs text-[#D1D5DB] truncate">{context?.name || 'Direct Playback'}</p>
                   </div>
-                  <Link to="/history" className="shrink-0 inline-flex items-center gap-1 text-xs text-[#38BDF8] hover:underline">
+                  <Link to="/history" className="shrink-0 inline-flex items-center gap-1 text-xs text-[#60A5FA] hover:underline">
                     <History size={12} /> History
                   </Link>
                 </div>
@@ -364,29 +364,29 @@ export function QueueContent({ fullPage = false }) {
       ) : (
         <div className="flex-1 overflow-y-auto p-3.5 space-y-5">
           {/* Protection banner */}
-          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#8B7CF6]/10 border border-[#8B7CF6]/25 text-[11px] text-[#C4B5FD]">
+          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#1E293B]/70 border border-[#3B82F6]/25 text-[11px] text-[#93C5FD]">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <ShieldCheck size={13} />
               Queue Protection {confirmQueueReplace ? 'On' : 'Off'}
             </span>
-            <Link to="/history" className="text-[#38BDF8] hover:underline">
+            <Link to="/history" className="text-[#60A5FA] hover:underline">
               History
             </Link>
           </div>
 
           {/* 1. Now Playing */}
           <section className="space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#748091] px-1">Now Playing</h3>
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] px-1">Now Playing</h3>
             {current?.track ? (
-              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#1ED760]/10 border border-[#1ED760]/25">
+              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#3B82F6]/12 border border-[#3B82F6]/25">
                 <Artwork cover={current.track.cover} size="sm" playing={isPlaying} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-[#1ED760] truncate">{current.track.title}</p>
-                  <p className="text-[11px] text-[#A1ABB8] truncate">{current.track.artistNames?.join(', ')}</p>
+                  <p className="text-xs font-semibold text-[#93C5FD] truncate">{current.track.title}</p>
+                  <p className="text-[11px] text-[#9DA3AE] truncate">{current.track.artistNames?.join(', ')}</p>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[#748091] px-1">Pick a song to begin.</p>
+              <p className="text-xs text-[#6B7280] px-1">Pick a song to begin.</p>
             )}
           </section>
 
@@ -394,8 +394,8 @@ export function QueueContent({ fullPage = false }) {
           <section className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#38BDF8]">Up Next (Manual)</h3>
-                <span className="px-1.5 py-0.2 rounded-full bg-[#38BDF8]/15 text-[#7DD3FC] text-[10px] font-bold tabular-nums">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#93C5FD]">Up Next (Manual)</h3>
+                <span className="px-1.5 py-0.2 rounded-full bg-[#1E293B] text-[#93C5FD] text-[10px] font-bold tabular-nums">
                   {manualQueue.length}
                 </span>
               </div>

@@ -6,3 +6,4 @@ server/media/*.wav
 server/media/*.mp3
 client/dist/
 .DS_Store
+public/

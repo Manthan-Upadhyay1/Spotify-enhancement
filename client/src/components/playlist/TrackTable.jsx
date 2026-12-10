@@ -80,9 +80,9 @@ function TrackRow({
         isCollaborative
           ? 'grid-cols-[24px_28px_minmax(0,1.8fr)_minmax(0,1fr)_90px_84px_64px_36px]'
           : 'grid-cols-[24px_28px_minmax(0,2fr)_minmax(0,1.1fr)_96px_64px_36px]',
-        selected ? 'bg-[#8B7CF6]/12 border-[#8B7CF6]/30' : 'hover:bg-white/[0.04]',
-        isCurrent && 'bg-[#1ED760]/[0.08]',
-        isDragging && 'bg-[#212733] shadow-2xl ring-1 ring-[#1ED760]/40 z-20'
+        selected ? 'bg-[#3B82F6]/12 border-[#3B82F6]/30' : 'hover:bg-white/[0.04]',
+        isCurrent && 'bg-[#3B82F6]/[0.08]',
+        isDragging && 'bg-[#1F2229] shadow-2xl ring-1 ring-[#3B82F6]/40 z-20'
       )}
     >
       {/* Checkbox */}
@@ -92,7 +92,7 @@ function TrackRow({
         aria-label="Select track"
         className={cn(
           'flex items-center justify-center transition-opacity',
-          selected ? 'text-[#A78BFA] opacity-100' : 'text-[#748091] opacity-40 group-hover:opacity-100 hover:text-white'
+          selected ? 'text-[#60A5FA] opacity-100' : 'text-[#6B7280] opacity-40 group-hover:opacity-100 hover:text-white'
         )}
       >
         {selected ? <CheckSquare size={16} /> : <Square size={16} />}
@@ -105,7 +105,7 @@ function TrackRow({
             type="button"
             {...attributes}
             {...listeners}
-            className="hidden group-hover:flex p-1 text-[#748091] hover:text-white cursor-grab active:cursor-grabbing"
+            className="hidden group-hover:flex p-1 text-[#6B7280] hover:text-white cursor-grab active:cursor-grabbing"
           >
             <GripVertical size={15} />
           </button>
@@ -116,7 +116,7 @@ function TrackRow({
           className={cn(
             'text-xs tabular-nums',
             canReorder && 'group-hover:hidden',
-            isCurrent ? 'text-[#1ED760] font-bold' : 'text-[#748091]'
+            isCurrent ? 'text-[#60A5FA] font-bold' : 'text-[#6B7280]'
           )}
         >
           <span className="group-hover:hidden">{index + 1}</span>
@@ -134,7 +134,7 @@ function TrackRow({
             <button
               type="button"
               onClick={onPlay}
-              className={cn('text-sm font-medium truncate hover:underline text-left', isCurrent ? 'text-[#1ED760]' : 'text-[#F3F5F8]')}
+              className={cn('text-sm font-medium truncate hover:underline text-left', isCurrent ? 'text-[#60A5FA]' : 'text-[#F3F4F6]')}
             >
               {track.title}
             </button>
@@ -187,15 +187,15 @@ function TrackRow({
           <button
             type="button"
             onClick={() => onVote(row._id, row.myVote === 1 ? 0 : 1)}
-            className={cn('p-1 rounded hover:bg-white/10', row.myVote === 1 ? 'text-[#1ED760]' : 'text-[#748091]')}
+            className={cn('p-1 rounded hover:bg-white/10', row.myVote === 1 ? 'text-[#3B82F6]' : 'text-[#6B7280]')}
           >
             <ThumbsUp size={13} />
           </button>
-          <span className="text-xs tabular-nums w-5 text-center text-[#D1D8E3]">{row.voteScore ?? 0}</span>
+          <span className="text-xs tabular-nums w-5 text-center text-[#D1D5DB]">{row.voteScore ?? 0}</span>
           <button
             type="button"
             onClick={() => onVote(row._id, row.myVote === -1 ? 0 : -1)}
-            className={cn('p-1 rounded hover:bg-white/10', row.myVote === -1 ? 'text-[#F43F5E]' : 'text-[#748091]')}
+            className={cn('p-1 rounded hover:bg-white/10', row.myVote === -1 ? 'text-[#E16B78]' : 'text-[#6B7280]')}
           >
             <ThumbsDown size={13} />
           </button>
@@ -207,11 +207,11 @@ function TrackRow({
         <button
           type="button"
           onClick={() => onLikeToggle(track)}
-          className={cn('p-1 rounded transition-opacity', track.liked ? 'text-[#1ED760] opacity-100' : 'text-[#748091] opacity-0 group-hover:opacity-100 hover:text-white')}
+          className={cn('p-1 rounded transition-opacity', track.liked ? 'text-[#3B82F6] opacity-100' : 'text-[#6B7280] opacity-0 group-hover:opacity-100 hover:text-white')}
         >
           <Heart size={14} fill={track.liked ? 'currentColor' : 'none'} />
         </button>
-        <span className="text-xs text-[#748091] tabular-nums">{formatDuration(track.durationMs)}</span>
+        <span className="text-xs text-[#6B7280] tabular-nums">{formatDuration(track.durationMs)}</span>
       </div>
 
       {/* Row overflow menu */}
@@ -234,7 +234,7 @@ function TrackRow({
               }}
               className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 cursor-pointer outline-none"
             >
-              <Play size={13} className="text-[#38BDF8]" /> Play Next
+              <Play size={13} className="text-[#93C5FD]" /> Play Next
             </DropdownMenu.Item>
             <DropdownMenu.Item
               onSelect={(e) => {
@@ -243,13 +243,13 @@ function TrackRow({
               }}
               className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 cursor-pointer outline-none"
             >
-              <ListEnd size={13} className="text-[#38BDF8]" /> Add to Up Next
+              <ListEnd size={13} className="text-[#93C5FD]" /> Add to Up Next
             </DropdownMenu.Item>
             <DropdownMenu.Item
               onSelect={() => openModal('addToPlaylist', { trackIds: [track._id] })}
               className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 cursor-pointer outline-none"
             >
-              <ListPlus size={13} className="text-[#1ED760]" /> Add to Playlist
+              <ListPlus size={13} className="text-[#3B82F6]" /> Add to Playlist
             </DropdownMenu.Item>
             <DropdownMenu.Item
               onSelect={() =>
@@ -261,7 +261,7 @@ function TrackRow({
               }
               className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 cursor-pointer outline-none"
             >
-              <Tag size={13} className="text-[#8B7CF6]" /> Edit Tags
+              <Tag size={13} className="text-[#60A5FA]" /> Edit Tags
             </DropdownMenu.Item>
             {onRemoveItem && (
               <DropdownMenu.Item
@@ -452,7 +452,7 @@ export function TrackTable({
         )}
       >
         <button type="button" onClick={toggleAll} className="flex items-center justify-center hover:text-white">
-          {rows.length > 0 && selected.size === rows.length ? <CheckSquare size={15} className="text-[#A78BFA]" /> : <Square size={15} />}
+          {rows.length > 0 && selected.size === rows.length ? <CheckSquare size={15} className="text-[#60A5FA]" /> : <Square size={15} />}
         </button>
         <span className="text-center">#</span>
         <span>Title</span>
@@ -499,13 +499,13 @@ export function TrackTable({
       {selected.size > 0 && (
         <div
           ref={toolbarRef}
-          className="sticky bottom-3 mt-4 mx-auto max-w-2xl studio-glass rounded-2xl px-4 py-2.5 shadow-2xl border border-[#8B7CF6]/40 flex flex-wrap items-center justify-between gap-2 z-30"
+          className="sticky bottom-3 mt-4 mx-auto max-w-2xl studio-glass rounded-2xl px-4 py-2.5 shadow-2xl border border-[#3B82F6]/40 flex flex-wrap items-center justify-between gap-2 z-30"
         >
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-full bg-[#8B7CF6]/25 text-[#DDD6FE] text-xs font-bold tabular-nums">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#1E293B] text-[#93C5FD] text-xs font-bold tabular-nums">
               {selected.size} selected
             </span>
-            <button type="button" onClick={() => setSelected(new Set())} className="text-xs text-[#A1ABB8] hover:text-white">
+            <button type="button" onClick={() => setSelected(new Set())} className="text-xs text-[#9DA3AE] hover:text-white">
               <X size={14} />
             </button>
           </div>
@@ -517,9 +517,9 @@ export function TrackTable({
                 addToQueue(selectedRows.map((r) => r.track || r));
                 setSelected(new Set());
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-[#F3F5F8]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-[#F3F4F6]"
             >
-              <ListEnd size={13} className="text-[#38BDF8]" /> Queue
+              <ListEnd size={13} className="text-[#93C5FD]" /> Queue
             </button>
 
             <button
@@ -531,9 +531,9 @@ export function TrackTable({
                   currentTagIds: [],
                 })
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-[#F3F5F8]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-[#F3F4F6]"
             >
-              <Tag size={13} className="text-[#8B7CF6]" /> Tag
+              <Tag size={13} className="text-[#60A5FA]" /> Tag
             </button>
 
             {playlistId && canEdit ? (
@@ -542,13 +542,13 @@ export function TrackTable({
                   <DropdownMenu.Trigger asChild>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-[#F3F5F8]"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-[#F3F4F6]"
                     >
-                      <FolderInput size={13} className="text-[#1ED760]" /> Move to <ChevronDown size={12} />
+                      <FolderInput size={13} className="text-[#3B82F6]" /> Move to <ChevronDown size={12} />
                     </button>
                   </DropdownMenu.Trigger>
                   <DropdownMenu.Portal>
-                    <DropdownMenu.Content className="z-50 min-w-44 studio-glass rounded-xl p-1.5 shadow-2xl text-xs text-[#F3F5F8]">
+                    <DropdownMenu.Content className="z-50 min-w-44 studio-glass rounded-xl p-1.5 shadow-2xl text-xs text-[#F1F3F6]">
                       {editablePlaylists.map((p) => (
                         <DropdownMenu.Item
                           key={p._id}
@@ -566,13 +566,13 @@ export function TrackTable({
                   <DropdownMenu.Trigger asChild>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-[#F3F5F8]"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-[#F1F3F6]"
                     >
                       <Copy size={13} /> Copy to <ChevronDown size={12} />
                     </button>
                   </DropdownMenu.Trigger>
                   <DropdownMenu.Portal>
-                    <DropdownMenu.Content className="z-50 min-w-44 studio-glass rounded-xl p-1.5 shadow-2xl text-xs text-[#F3F5F8]">
+                    <DropdownMenu.Content className="z-50 min-w-44 studio-glass rounded-xl p-1.5 shadow-2xl text-xs text-[#F1F3F6]">
                       {editablePlaylists.map((p) => (
                         <DropdownMenu.Item
                           key={p._id}
@@ -589,7 +589,7 @@ export function TrackTable({
                 <button
                   type="button"
                   onClick={() => handleBulk('remove')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F43F5E]/20 hover:bg-[#F43F5E]/35 text-xs font-semibold text-[#FDA4AF]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#D96B78]/18 hover:bg-[#D96B78]/30 text-xs font-semibold text-[#F3A5AE]"
                 >
                   <Trash2 size={13} /> Remove
                 </button>
@@ -599,7 +599,7 @@ export function TrackTable({
                 <button
                   type="button"
                   onClick={() => openModal('addToPlaylist', { trackIds: selectedTrackIds })}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1ED760]/20 hover:bg-[#1ED760]/30 text-xs font-semibold text-[#1ED760]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3B82F6]/20 hover:bg-[#3B82F6]/30 text-xs font-semibold text-[#93C5FD]"
                 >
                   <ListPlus size={13} /> Add to Playlist
                 </button>
@@ -607,7 +607,7 @@ export function TrackTable({
                   <button
                     type="button"
                     onClick={() => handleBulk('remove')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F43F5E]/20 hover:bg-[#F43F5E]/35 text-xs font-semibold text-[#FDA4AF]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#D96B78]/18 hover:bg-[#D96B78]/30 text-xs font-semibold text-[#F3A5AE]"
                   >
                     <Trash2 size={13} /> Unlike
                   </button>

@@ -40,15 +40,15 @@ export function AlbumPage() {
   return (
     <div className="space-y-8 pb-8">
       <div
-        className="rounded-2xl p-6 md:p-8 border border-white/[0.08]"
-        style={{ background: `linear-gradient(135deg, ${album.cover?.from || '#38BDF8'}33 0%, #12151B 75%)` }}
+        className="rounded-2xl p-6 md:p-8 border border-white/[0.07]"
+        style={{ background: `linear-gradient(135deg, ${album.cover?.from || '#3B82F6'}22 0%, #15171C 75%)` }}
       >
         <div className="flex flex-col sm:flex-row sm:items-end gap-6">
-          <Artwork cover={album.cover} size="lg" rounded="rounded-2xl" className="shadow-2xl" />
+          <Artwork cover={album.cover} size="lg" rounded="rounded-2xl" className="shadow-xl" />
           <div className="space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#D1D8E3]">{album.type}</span>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#D1D5DB]">{album.type}</span>
             <h1 className="text-3xl md:text-4xl font-extrabold text-white">{album.title}</h1>
-            <p className="text-sm text-[#A1ABB8]">
+            <p className="text-sm text-[#9DA3AE]">
               <Link to={`/artist/${album.artistId}`} className="text-white font-semibold hover:underline">
                 {album.artistName}
               </Link>{' '}
@@ -58,7 +58,7 @@ export function AlbumPage() {
               <button
                 type="button"
                 onClick={() => playContext(tracks, 0, { type: 'album', id: album._id, name: album.title })}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1ED760] hover:bg-[#2EE570] text-[#07140C] font-bold text-xs"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white font-semibold text-xs"
               >
                 <Play size={15} fill="currentColor" /> Play Album
               </button>
@@ -74,7 +74,7 @@ export function AlbumPage() {
                 onClick={toggleSave}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white font-semibold text-xs"
               >
-                {savedRes?.saved ? <Check size={14} className="text-[#1ED760]" /> : <Bookmark size={14} />}
+                {savedRes?.saved ? <Check size={14} className="text-[#3B82F6]" /> : <Bookmark size={14} />}
                 {savedRes?.saved ? 'Saved' : 'Save Album'}
               </button>
             </div>

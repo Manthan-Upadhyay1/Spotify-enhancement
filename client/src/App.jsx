@@ -28,8 +28,8 @@ function ProtectedRoutes() {
 
   if (booting) {
     return (
-      <div className="h-screen w-screen bg-[#0A0C0F] flex items-center justify-center text-sm text-[#A1ABB8]">
-        Starting Resonance Studio...
+      <div className="h-screen w-screen bg-[#0D0E11] flex items-center justify-center text-sm text-[#9DA3AE]">
+        Starting Resonance...
       </div>
     );
   }
@@ -71,9 +71,9 @@ export default function App() {
         theme="dark"
         toastOptions={{
           style: {
-            background: '#181C24',
-            border: '1px solid rgba(255,255,255,0.1)',
-            color: '#F3F5F8',
+            background: '#15171C',
+            border: '1px solid rgba(255,255,255,0.08)',
+            color: '#F3F4F6',
           },
         }}
       />

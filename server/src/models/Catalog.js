@@ -61,7 +61,7 @@ const trackSchema = new Schema(
 
 trackSchema.index(
   { title: 'text', artistNames: 'text', albumTitle: 'text' },
-  { weights: { title: 5, artistNames: 3, albumTitle: 1 }, name: 'track_text' }
+  { weights: { title: 5, artistNames: 3, albumTitle: 1 }, name: 'track_text', language_override: 'textLang' }
 );
 trackSchema.index({ moods: 1, releaseYear: 1 });
 trackSchema.index({ 'audioFeatures.bpm': 1 });

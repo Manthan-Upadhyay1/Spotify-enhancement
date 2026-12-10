@@ -1,7 +1,16 @@
 import { z } from 'zod';
 import { PlaybackSession } from '../models/index.js';
 
-const coverZ = z.object({ from: z.string().max(20), to: z.string().max(20), glyph: z.string().max(20).optional() }).partial().nullable().optional();
+const coverZ = z
+  .object({
+    from: z.string().max(20),
+    to: z.string().max(20),
+    glyph: z.string().max(20).optional(),
+    imageUrl: z.string().max(500).nullable().optional(),
+  })
+  .partial()
+  .nullable()
+  .optional();
 export const snapshotZ = z.object({
   _id: z.string().regex(/^[a-f\d]{24}$/i),
   title: z.string().max(200),

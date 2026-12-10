@@ -27,7 +27,7 @@ export function showUndoToast({ actionId, summary, queryClient, onUndone }) {
             toast.error(err.response?.data?.error || 'Could not undo');
           }
         }}
-        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#8B7CF6]/20 hover:bg-[#8B7CF6]/35 text-[#C4B5FD] text-xs font-semibold transition-colors border border-[#8B7CF6]/30"
+        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#273549] text-[#93C5FD] text-xs font-semibold transition-colors border border-[#3B82F6]/40"
       >
         <RotateCcw size={13} />
         Undo

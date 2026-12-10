@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import gsap from 'gsap';
-import { Heart, Home, ListMusic, Search } from 'lucide-react';
+import { Heart, Home, LayoutGrid, ListMusic } from 'lucide-react';
 import { getSocket } from '../../lib/socket.js';
 import { useAuthStore } from '../../store/authStore.js';
 import { usePlayerStore } from '../../store/playerStore.js';
@@ -32,7 +32,7 @@ export function AppLayout() {
     return bindSocketListeners(sock);
   }, [user?._id]);
 
-  // GSAP "fly-to-queue" confirmation dot when adding a track to Up Next
+  // Subtle muted-teal GSAP "fly-to-queue" confirmation dot
   useEffect(() => {
     if (!flyTrigger?.fromRect || !flyDotRef.current || user?.preferences?.reduceMotion) return;
     const target = document.getElementById('queue-toggle-btn')?.getBoundingClientRect();
@@ -44,36 +44,36 @@ export function AppLayout() {
       x: flyTrigger.fromRect.left,
       y: flyTrigger.fromRect.top,
       scale: 1,
-      opacity: 1,
+      opacity: 0.9,
     });
     gsap.to(dot, {
       x: target.left + target.width / 2,
       y: target.top + target.height / 2,
-      scale: 0.4,
+      scale: 0.35,
       opacity: 0,
-      duration: 0.48,
+      duration: 0.45,
       ease: 'power3.inOut',
       onComplete: () => gsap.set(dot, { display: 'none' }),
     });
   }, [flyTrigger]);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#0A0C0F] flex flex-col">
+    <div className="h-screen w-screen overflow-hidden bg-[#0D0E11] flex flex-col">
       <AudioEngine />
       <GlobalModals />
 
-      {/* GSAP Fly-to-queue visual indicator */}
       <div
         ref={flyDotRef}
-        className="fixed left-0 top-0 z-[100] hidden w-3.5 h-3.5 rounded-full bg-[#38BDF8] shadow-[0_0_16px_#38BDF8] pointer-events-none"
+        className="fixed left-0 top-0 z-[100] hidden w-3 h-3 rounded-full bg-[#3B82F6] pointer-events-none"
       />
 
-      <div className="flex-1 min-h-0 flex gap-2 p-2 pb-1">
+      {/* Main Workspace: floating matte sidebar + frameless charcoal canvas + optional right panel */}
+      <div className="flex-1 min-h-0 flex gap-3 p-3 md:p-4 pb-2">
         <Sidebar />
 
-        <main className="studio-panel flex-1 min-w-0 flex flex-col overflow-hidden">
+        <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
           <TopBar />
-          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 md:px-7 py-5">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto px-2 md:px-4 pt-3 pb-4">
             <Outlet />
           </div>
         </main>
@@ -82,17 +82,17 @@ export function AppLayout() {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden flex items-center justify-around py-1.5 bg-[#12151B] border-t border-white/[0.06] text-[11px] text-[#A1ABB8]">
-        <NavLink to="/" end className={({ isActive }) => `flex flex-col items-center gap-0.5 ${isActive ? 'text-[#1ED760]' : ''}`}>
+      <nav className="md:hidden flex items-center justify-around py-1.5 bg-[#15171C] border-t border-white/[0.07] text-[11px] text-[#9DA3AE]">
+        <NavLink to="/" end className={({ isActive }) => `flex flex-col items-center gap-0.5 ${isActive ? 'text-[#60A5FA]' : ''}`}>
           <Home size={18} /> Home
         </NavLink>
-        <NavLink to="/search" className={({ isActive }) => `flex flex-col items-center gap-0.5 ${isActive ? 'text-[#1ED760]' : ''}`}>
-          <Search size={18} /> Search
+        <NavLink to="/search" className={({ isActive }) => `flex flex-col items-center gap-0.5 ${isActive ? 'text-[#60A5FA]' : ''}`}>
+          <LayoutGrid size={18} /> Categories
         </NavLink>
-        <NavLink to="/library" className={({ isActive }) => `flex flex-col items-center gap-0.5 ${isActive ? 'text-[#1ED760]' : ''}`}>
+        <NavLink to="/library" className={({ isActive }) => `flex flex-col items-center gap-0.5 ${isActive ? 'text-[#60A5FA]' : ''}`}>
           <Heart size={18} /> Library
         </NavLink>
-        <NavLink to="/queue" className={({ isActive }) => `flex flex-col items-center gap-0.5 ${isActive ? 'text-[#38BDF8]' : ''}`}>
+        <NavLink to="/queue" className={({ isActive }) => `flex flex-col items-center gap-0.5 ${isActive ? 'text-[#60A5FA]' : ''}`}>
           <ListMusic size={18} /> Queue
         </NavLink>
       </nav>

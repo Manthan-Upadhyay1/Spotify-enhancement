@@ -68,9 +68,9 @@ export function DuplicateResolverModal({ open, onOpenChange, playlistId }) {
         <p className="text-sm text-[#A1ABB8] py-8 text-center">Scanning playlist...</p>
       ) : groups.length === 0 ? (
         <div className="py-8 text-center space-y-2">
-          <CheckCircle2 size={36} className="mx-auto text-[#1ED760]" />
+          <CheckCircle2 size={36} className="mx-auto text-[#3B82F6]" />
           <p className="text-sm font-semibold text-white">No duplicates found!</p>
-          <p className="text-xs text-[#748091]">Every track in this playlist is unique.</p>
+          <p className="text-xs text-[#6B7280]">Every track in this playlist is unique.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -90,27 +90,27 @@ export function DuplicateResolverModal({ open, onOpenChange, playlistId }) {
                   return (
                     <label
                       key={it.itemId}
-                      className="flex items-center gap-3 p-2 rounded-lg bg-[#0A0C0F]/60 cursor-pointer hover:bg-[#0A0C0F]"
+                      className="flex items-center gap-3 p-2 rounded-lg bg-[#0F1115]/70 cursor-pointer hover:bg-[#0F1115]"
                     >
                       <input
                         type="checkbox"
                         checked={marked}
                         onChange={() => toggleRemove(it.itemId)}
-                        className="accent-[#F43F5E] w-4 h-4"
+                        className="accent-[#D96B78] w-4 h-4"
                       />
                       <Artwork cover={it.track.cover} size="xs" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-[#F3F5F8] truncate">
+                        <p className="text-xs font-medium text-[#F1F3F6] truncate">
                           {it.track.title}{' '}
                           {it.track.versionLabel && (
-                            <span className="text-[#8B7CF6]">({it.track.versionLabel})</span>
+                            <span className="text-[#93C5FD]">({it.track.versionLabel})</span>
                           )}
                         </p>
-                        <p className="text-[11px] text-[#748091]">
+                        <p className="text-[11px] text-[#6B7280]">
                           {idx === 0 ? 'Original copy' : 'Extra copy'} · {formatDuration(it.track.durationMs)}
                         </p>
                       </div>
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${marked ? 'bg-[#F43F5E]/20 text-[#FDA4AF]' : 'bg-[#1ED760]/15 text-[#1ED760]'}`}>
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${marked ? 'bg-[#D96B78]/20 text-[#F3A5AE]' : 'bg-[#3B82F6]/20 text-[#93C5FD]'}`}>
                         {marked ? 'Remove' : 'Keep'}
                       </span>
                     </label>
@@ -130,7 +130,7 @@ export function DuplicateResolverModal({ open, onOpenChange, playlistId }) {
                 type="button"
                 disabled={!removeIds.size}
                 onClick={cleanSelected}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#F43F5E] hover:bg-[#FB7185] text-white disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#D96B78] hover:bg-[#E27D89] text-white disabled:opacity-40"
               >
                 <Trash2 size={14} /> Clean {removeIds.size} Duplicate{removeIds.size === 1 ? '' : 's'}
               </button>

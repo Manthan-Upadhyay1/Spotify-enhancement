@@ -79,154 +79,147 @@ export function PlayerBar() {
   }
 
   return (
-    <footer className="h-[84px] px-4 md:px-6 bg-[#12151B] border-t border-white/[0.07] grid grid-cols-[1fr_auto] md:grid-cols-[1fr_1.4fr_1fr] items-center gap-4 shrink-0">
-      {/* Left: Now Playing Info */}
-      <div className="flex items-center gap-3 min-w-0">
+    <footer className="h-[76px] px-4 md:px-6 bg-[#15171C] border-t border-white/[0.07] flex items-center justify-between gap-4 shrink-0">
+      {/* Left: Circular Thumbnail + Title/Artist */}
+      <div className="flex items-center gap-3 min-w-0 w-48 lg:w-64">
         {track ? (
           <>
             <button type="button" onClick={() => toggleRightPanel('nowPlaying')} className="shrink-0">
-              <Artwork cover={track.cover} size="md" playing={isPlaying} />
+              <Artwork cover={track.cover} size="sm" playing={isPlaying} rounded="rounded-full" />
             </button>
             <div className="min-w-0">
               <button
                 type="button"
                 onClick={() => toggleRightPanel('nowPlaying')}
-                className="block text-sm font-semibold text-[#F3F5F8] hover:underline truncate text-left max-w-[190px]"
+                className="block text-[13px] font-semibold text-[#F1F3F6] hover:underline truncate text-left max-w-[160px]"
               >
                 {track.title}
               </button>
-              <div className="flex items-center gap-1 text-xs text-[#A1ABB8] truncate">
+              <div className="text-[11px] text-[#9CA3B2] truncate">
                 {track.artistIds?.[0] ? (
                   <Link to={`/artist/${track.artistIds[0]}`} className="hover:text-white hover:underline truncate">
                     {track.artistNames?.join(', ')}
                   </Link>
                 ) : (
-                  <span className="truncate">{track.artistNames?.join(', ')}</span>
+                  <span>{track.artistNames?.join(', ')}</span>
                 )}
               </div>
             </div>
-            <button
-              type="button"
-              onClick={toggleLike}
-              aria-label="Like track"
-              className={cn(
-                'p-1.5 rounded-full transition-colors shrink-0',
-                likedLocal ? 'text-[#1ED760]' : 'text-[#748091] hover:text-white'
-              )}
-            >
-              <Heart size={16} fill={likedLocal ? 'currentColor' : 'none'} />
-            </button>
           </>
         ) : (
-          <p className="text-xs text-[#748091]">Select any track to start listening</p>
+          <p className="text-xs text-[#6C7382]">Select any song to listen</p>
         )}
       </div>
 
-      {/* Center: Transport + Progress */}
-      <div className="flex flex-col items-center gap-1.5 max-w-xl w-full mx-auto">
-        <div className="flex items-center gap-3 md:gap-4">
-          <button
-            type="button"
-            onClick={toggleShuffle}
-            aria-label="Shuffle"
-            className={cn('hidden sm:inline-flex p-1.5 rounded-full transition-colors', shuffle ? 'text-[#1ED760]' : 'text-[#A1ABB8] hover:text-white')}
-          >
-            <Shuffle size={16} />
-          </button>
-          <button type="button" onClick={prev} aria-label="Previous" className="hidden sm:inline-flex p-1.5 text-[#D1D8E3] hover:text-white">
-            <SkipBack size={18} fill="currentColor" />
+      {/* Center: Transport + Thin Minimalist Seek Slider matching reference */}
+      <div className="flex items-center gap-5 flex-1 max-w-2xl justify-center">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button type="button" onClick={prev} aria-label="Previous" className="p-1.5 text-[#9CA3B2] hover:text-white transition-colors">
+            <SkipBack size={16} />
           </button>
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             disabled={!track}
-            className="w-9 h-9 rounded-full bg-[#1ED760] hover:bg-[#2EE570] hover:scale-105 active:scale-95 text-[#07140C] flex items-center justify-center transition-all disabled:opacity-40 shadow-[0_0_20px_rgba(30,215,96,0.3)]"
+            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-40"
           >
-            {isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" className="ml-0.5" />}
+            {isPlaying ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
           </button>
-          <button type="button" onClick={next} aria-label="Next" className="p-1.5 text-[#D1D8E3] hover:text-white">
-            <SkipForward size={18} fill="currentColor" />
-          </button>
-          <button
-            type="button"
-            onClick={cycleRepeat}
-            aria-label="Repeat"
-            className={cn('hidden sm:inline-flex p-1.5 rounded-full transition-colors', repeat !== 'off' ? 'text-[#1ED760]' : 'text-[#A1ABB8] hover:text-white')}
-          >
-            {repeat === 'track' ? <Repeat1 size={16} /> : <Repeat size={16} />}
+          <button type="button" onClick={next} aria-label="Next" className="p-1.5 text-[#9CA3B2] hover:text-white transition-colors">
+            <SkipForward size={16} />
           </button>
         </div>
 
-        <div className="hidden md:flex items-center gap-2.5 w-full">
-          <span className="text-[11px] text-[#748091] tabular-nums w-9 text-right">{formatDuration(positionMs)}</span>
+        <div className="hidden md:flex flex-col gap-1 flex-1 max-w-md pt-2">
           <Slider.Root
             value={[Math.min(positionMs, durationMs)]}
             max={durationMs}
             step={500}
             onValueChange={([v]) => seekTo(v)}
-            className="relative flex items-center select-none touch-none w-full h-4 group cursor-pointer"
+            className="relative flex items-center select-none touch-none w-full h-3 group cursor-pointer"
           >
-            <Slider.Track className="bg-white/15 relative grow rounded-full h-1 group-hover:h-1.5 transition-all">
-              <Slider.Range className="absolute bg-[#1ED760] rounded-full h-full" />
+            <Slider.Track className="bg-white/15 relative grow rounded-full h-[3px]">
+              <Slider.Range className="absolute bg-[#F1F3F6] rounded-full h-full" />
             </Slider.Track>
-            <Slider.Thumb className="block w-3 h-3 bg-white rounded-full shadow opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity focus:outline-none" />
+            <Slider.Thumb className="block w-2.5 h-2.5 bg-white rounded-full shadow focus:outline-none" />
           </Slider.Root>
-          <span className="text-[11px] text-[#748091] tabular-nums w-9">{formatDuration(durationMs)}</span>
+          <div className="flex items-center justify-between text-[10px] text-[#6C7382] tabular-nums">
+            <span>{formatDuration(positionMs)}</span>
+            <span>{formatDuration(durationMs)}</span>
+          </div>
         </div>
       </div>
 
-      {/* Right: Now Playing, Queue, Devices, Volume */}
-      <div className="hidden md:flex items-center justify-end gap-2">
+      {/* Right: Clean Icon Actions */}
+      <div className="hidden md:flex items-center justify-end gap-1.5 w-64">
         <button
           type="button"
-          onClick={() => toggleRightPanel('nowPlaying')}
-          title="Toggle Now Playing Panel"
-          className={cn(
-            'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
-            rightPanelOpen && rightPanelTab === 'nowPlaying'
-              ? 'bg-[#1ED760]/15 text-[#1ED760] border border-[#1ED760]/30'
-              : 'text-[#A1ABB8] hover:text-white hover:bg-white/[0.05]'
-          )}
+          onClick={toggleLike}
+          aria-label="Like track"
+          className={cn('p-2 rounded-lg transition-colors', likedLocal ? 'text-[#3B82F6]' : 'text-[#9DA3AE] hover:text-white')}
         >
-          <Disc3 size={15} />
-          <span className="hidden lg:inline">Now Playing</span>
+          <Heart size={16} fill={likedLocal ? 'currentColor' : 'none'} />
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleShuffle}
+          aria-label="Shuffle"
+          className={cn('p-2 rounded-lg transition-colors', shuffle ? 'text-[#60A5FA]' : 'text-[#9DA3AE] hover:text-white')}
+        >
+          <Shuffle size={15} />
+        </button>
+
+        <button
+          type="button"
+          onClick={cycleRepeat}
+          aria-label="Repeat"
+          className={cn('p-2 rounded-lg transition-colors', repeat !== 'off' ? 'text-[#60A5FA]' : 'text-[#9DA3AE] hover:text-white')}
+        >
+          {repeat === 'track' ? <Repeat1 size={15} /> : <Repeat size={15} />}
         </button>
 
         <button
           id="queue-toggle-btn"
           type="button"
+          title="Queue Panel"
           onClick={() => toggleRightPanel('queue')}
           className={cn(
-            'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
-            rightPanelOpen && rightPanelTab === 'queue'
-              ? 'bg-[#38BDF8]/15 text-[#38BDF8] border border-[#38BDF8]/30'
-              : 'text-[#A1ABB8] hover:text-white hover:bg-white/[0.05]'
+            'relative p-2 rounded-lg transition-colors',
+            rightPanelOpen && rightPanelTab === 'queue' ? 'text-[#60A5FA] bg-white/[0.06]' : 'text-[#9DA3AE] hover:text-white'
           )}
         >
-          <ListMusic size={15} />
-          <span>Queue</span>
+          <ListMusic size={16} />
           {manualCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full bg-[#38BDF8]/25 text-[#7DD3FC] text-[10px] font-bold tabular-nums">
+            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#3B82F6] text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
               {manualCount}
             </span>
           )}
         </button>
 
+        <button
+          type="button"
+          title="Now Playing Card"
+          onClick={() => toggleRightPanel('nowPlaying')}
+          className={cn(
+            'p-2 rounded-lg transition-colors',
+            rightPanelOpen && rightPanelTab === 'nowPlaying' ? 'text-[#60A5FA] bg-white/[0.06]' : 'text-[#9DA3AE] hover:text-white'
+          )}
+        >
+          <Disc3 size={16} />
+        </button>
+
         {/* Device Picker */}
         <Popover.Root>
           <Popover.Trigger asChild>
-            <button
-              type="button"
-              aria-label="Devices"
-              className="p-2 rounded-lg text-[#A1ABB8] hover:text-white hover:bg-white/[0.05] transition-colors"
-            >
-              <Laptop size={16} />
+            <button type="button" aria-label="Devices" className="p-2 rounded-lg text-[#9DA3AE] hover:text-white transition-colors">
+              <Laptop size={15} />
             </button>
           </Popover.Trigger>
           <Popover.Portal>
             <Popover.Content align="end" sideOffset={10} className="z-50 w-64 studio-glass rounded-xl p-3 shadow-2xl">
-              <p className="text-xs font-semibold text-[#F3F5F8] mb-2">Connected Devices (Live Sync)</p>
+              <p className="text-xs font-semibold text-[#F3F4F6] mb-2">Connected Devices</p>
               <div className="space-y-1">
                 {(devices.length ? devices : [{ deviceId: selfId, name: 'This Browser', type: 'web' }]).map((d) => {
                   const isActive = d.deviceId === activeDeviceId;
@@ -238,7 +231,7 @@ export function PlayerBar() {
                       onClick={() => transferDevice(d.deviceId)}
                       className={cn(
                         'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs transition-colors',
-                        isActive ? 'bg-[#1ED760]/15 text-[#1ED760]' : 'hover:bg-white/[0.06] text-[#A1ABB8]'
+                        isActive ? 'bg-[#3B82F6]/20 text-[#93C5FD]' : 'hover:bg-white/[0.06] text-[#9DA3AE]'
                       )}
                     >
                       <span className="truncate">
@@ -254,23 +247,32 @@ export function PlayerBar() {
         </Popover.Root>
 
         {/* Volume */}
-        <div className="flex items-center gap-1.5 w-28">
-          <button type="button" onClick={toggleMute} className="p-1.5 text-[#A1ABB8] hover:text-white">
-            {muted || volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
-          <Slider.Root
-            value={[muted ? 0 : Math.round(volume * 100)]}
-            max={100}
-            step={1}
-            onValueChange={([v]) => setVolume(v / 100)}
-            className="relative flex items-center select-none touch-none w-full h-4 group cursor-pointer"
-          >
-            <Slider.Track className="bg-white/15 relative grow rounded-full h-1">
-              <Slider.Range className="absolute bg-[#F3F5F8] group-hover:bg-[#1ED760] rounded-full h-full transition-colors" />
-            </Slider.Track>
-            <Slider.Thumb className="block w-2.5 h-2.5 bg-white rounded-full opacity-0 group-hover:opacity-100 focus:outline-none" />
-          </Slider.Root>
-        </div>
+        <Popover.Root>
+          <Popover.Trigger asChild>
+            <button type="button" aria-label="Volume" className="p-2 rounded-lg text-[#9DA3AE] hover:text-white transition-colors">
+              {muted || volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            </button>
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Content align="end" sideOffset={10} className="z-50 w-40 studio-glass rounded-xl p-3 shadow-2xl flex items-center gap-2">
+              <button type="button" onClick={toggleMute} className="text-[#9DA3AE] hover:text-white">
+                {muted || volume === 0 ? <VolumeX size={15} /> : <Volume2 size={15} />}
+              </button>
+              <Slider.Root
+                value={[muted ? 0 : Math.round(volume * 100)]}
+                max={100}
+                step={1}
+                onValueChange={([v]) => setVolume(v / 100)}
+                className="relative flex items-center select-none touch-none w-full h-4 cursor-pointer"
+              >
+                <Slider.Track className="bg-white/15 relative grow rounded-full h-1">
+                  <Slider.Range className="absolute bg-[#3B82F6] rounded-full h-full" />
+                </Slider.Track>
+                <Slider.Thumb className="block w-3 h-3 bg-white rounded-full focus:outline-none" />
+              </Slider.Root>
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
       </div>
     </footer>
   );

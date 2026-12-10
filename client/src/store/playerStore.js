@@ -18,7 +18,7 @@ export function toTrackSnapshot(t) {
     durationMs: t.durationMs || 0,
     audioUrl: t.audioUrl || null,
     explicit: Boolean(t.explicit),
-    cover: t.cover || { from: '#1ED760', to: '#0E5A2C', glyph: 'disc' },
+    cover: t.cover ? { ...t.cover } : { from: '#1F2229', to: '#15171C', glyph: 'disc' },
   };
 }
 
@@ -170,6 +170,12 @@ export const usePlayerStore = create((set, get) => {
     },
 
     setPositionMs: (positionMs) => set({ positionMs }),
+    setTrackDuration: (durationMs) =>
+      set((s) =>
+        s.current?.track && durationMs > 0
+          ? { current: { ...s.current, track: { ...s.current.track, durationMs } } }
+          : s
+      ),
     setAudioLevel: (audioLevel) => set({ audioLevel }),
     clearSeekRequest: () => set({ seekRequestMs: null }),
 

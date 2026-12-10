@@ -8,12 +8,12 @@ const router = Router();
 router.use(requireAuth);
 
 const MOOD_DEFS = [
-  { key: 'focus', label: 'Deep Focus', tagline: 'Minimal distractions, steady pulse', from: '#8B7CF6', to: '#1E1B4B' },
-  { key: 'chill', label: 'Chill & Unwind', tagline: 'Warm textures & slow grooves', from: '#38BDF8', to: '#0C4A6E' },
-  { key: 'workout', label: 'High Energy', tagline: 'Driving tempo & crisp percussion', from: '#1ED760', to: '#064E3B' },
-  { key: 'late-night', label: 'Late Night', tagline: 'Neon synths after midnight', from: '#E879F9', to: '#4A044E' },
-  { key: 'upbeat', label: 'Upbeat & Bright', tagline: 'Lift the room energy', from: '#FB923C', to: '#7C2D12' },
-  { key: 'melancholy', label: 'Melancholy', tagline: 'Reflective chords & rain', from: '#60A5FA', to: '#172554' },
+  { key: 'party', label: 'Party & Club', tagline: 'High-energy Bollywood remixes', from: '#1F2229', to: '#15171C' },
+  { key: 'late-night', label: 'Late Night', tagline: 'Melodic techno & after-hours', from: '#1F2229', to: '#15171C' },
+  { key: 'romantic', label: 'Romantic', tagline: 'Soulful mashups & love mixes', from: '#1F2229', to: '#15171C' },
+  { key: 'workout', label: 'Workout', tagline: 'Driving BPM & bass drops', from: '#1F2229', to: '#15171C' },
+  { key: 'chill', label: 'Chill & Unwind', tagline: 'Warm grooves & acoustic vibes', from: '#1F2229', to: '#15171C' },
+  { key: 'upbeat', label: 'Upbeat', tagline: 'Feel-good anthems & mashups', from: '#1F2229', to: '#15171C' },
 ];
 
 router.get(
@@ -38,7 +38,7 @@ router.get(
         .lean(),
       Album.find().sort({ releaseDate: -1 }).limit(10).lean(),
       Artist.find().sort({ monthlyListeners: -1 }).limit(10).lean(),
-      Track.find().select(TRACK_LIST_FIELDS).sort({ releaseYear: -1, playCount: -1 }).limit(12).lean(),
+      Track.find().select(TRACK_LIST_FIELDS).sort({ playCount: -1 }).limit(26).lean(),
       Track.aggregate([{ $unwind: '$moods' }, { $group: { _id: '$moods', count: { $sum: 1 } } }]),
     ]);
 

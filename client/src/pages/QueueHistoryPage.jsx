@@ -42,12 +42,12 @@ export function QueueHistoryPage() {
     <div className="space-y-6 pb-8 max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#38BDF8]/15 border border-[#38BDF8]/30 flex items-center justify-center text-[#38BDF8]">
+          <div className="w-11 h-11 rounded-2xl bg-[#1E293B] border border-[#3B82F6]/30 flex items-center justify-center text-[#93C5FD]">
             <History size={22} />
           </div>
           <div>
             <h1 className="text-2xl font-extrabold text-white">Queue History</h1>
-            <p className="text-xs text-[#A1ABB8]">
+            <p className="text-xs text-[#9DA3AE]">
               Auto-saved &amp; manual session snapshots. Never lose a curated listening queue again.
             </p>
           </div>
@@ -59,22 +59,22 @@ export function QueueHistoryPage() {
             await saveQueueSnapshot();
             qc.invalidateQueries({ queryKey: ['queue-history'] });
           }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 border border-[#38BDF8]/30 text-xs font-semibold text-[#7DD3FC]"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-[#273549] border border-[#3B82F6]/35 text-xs font-semibold text-[#93C5FD]"
         >
           <BookmarkPlus size={14} /> Snapshot Current Queue
         </button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-[#748091]">Loading session snapshots...</p>
+        <p className="text-sm text-[#6B7280]">Loading session snapshots...</p>
       ) : sessions.length === 0 ? (
-        <div className="studio-panel p-10 text-center text-sm text-[#748091]">
+        <div className="studio-panel p-10 text-center text-sm text-[#6B7280]">
           No queue snapshots yet. Save your active queue from the right panel or replace a protected queue to see it here.
         </div>
       ) : (
         <div className="space-y-3">
           {sessions.map((s) => (
-            <div key={s._id} className="studio-panel p-4 space-y-3 bg-[#12151B] hover:border-white/15 transition-colors">
+            <div key={s._id} className="studio-panel p-4 space-y-3 bg-[#15171C] hover:border-white/15 transition-colors">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
@@ -82,14 +82,14 @@ export function QueueHistoryPage() {
                     <span
                       className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full ${
                         s.reason === 'replaced'
-                          ? 'bg-[#F59E0B]/15 text-[#FCD34D]'
-                          : 'bg-[#38BDF8]/15 text-[#7DD3FC]'
+                          ? 'bg-[#D99B4E]/15 text-[#E8BA7A]'
+                          : 'bg-[#1E293B] text-[#93C5FD]'
                       }`}
                     >
                       {s.reason === 'replaced' ? 'Protected Auto-Save' : 'Snapshot'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#748091] mt-0.5">
+                  <p className="text-xs text-[#6B7280] mt-0.5">
                     {s.tracks.length} tracks · {s.contextName ? `From “${s.contextName}” · ` : ''}
                     {formatRelativeTime(s.endedAt)}
                   </p>
@@ -99,21 +99,21 @@ export function QueueHistoryPage() {
                   <button
                     type="button"
                     onClick={() => restoreHistorySession(s.tracks, s.label)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1ED760] hover:bg-[#2EE570] text-[#07140C] text-xs font-bold"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-semibold"
                   >
                     <Play size={12} fill="currentColor" /> Restore Queue
                   </button>
                   <button
                     type="button"
                     onClick={() => saveAsPlaylist(s)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-[#F3F5F8]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-[#F3F4F6]"
                   >
                     <ListPlus size={13} /> Save Playlist
                   </button>
                   <button
                     type="button"
                     onClick={() => deleteEntry(s._id)}
-                    className="p-1.5 rounded-lg text-[#748091] hover:text-[#F43F5E]"
+                    className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#D96B78]"
                   >
                     <Trash2 size={14} />
                   </button>

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { api, getDeviceId } from '../lib/api.js';
 
 export const useUIStore = create((set) => ({
-  rightPanelOpen: true,
+  rightPanelOpen: false,
   rightPanelTab: 'nowPlaying', // 'queue' | 'nowPlaying'
   sidebarFilter: 'all', // 'all' | 'playlists' | 'smart' | 'shared'
   sidebarTagId: null,

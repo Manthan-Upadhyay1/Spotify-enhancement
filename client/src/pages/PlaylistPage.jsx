@@ -100,41 +100,41 @@ export function PlaylistPage() {
     return <p className="text-sm text-[#748091] py-12 text-center">Loading playlist...</p>;
   }
 
-  const fromColor = playlist.cover?.from || '#1ED760';
+  const fromColor = playlist.cover?.from || '#3B82F6';
 
   return (
     <div className="space-y-6 pb-8">
       {/* Dynamic Hero */}
       <div
-        className="relative overflow-hidden rounded-2xl p-6 md:p-8 border border-white/[0.08]"
+        className="relative overflow-hidden rounded-2xl p-6 md:p-8 border border-white/[0.07]"
         style={{
-          background: `linear-gradient(135deg, ${fromColor}33 0%, #151922 55%, #12151B 100%)`,
+          background: `linear-gradient(135deg, ${fromColor}22 0%, #15171C 55%, #15171C 100%)`,
         }}
       >
         <div className="flex flex-col sm:flex-row sm:items-end gap-6">
-          <Artwork cover={playlist.cover} size="lg" rounded="rounded-2xl" className="shadow-2xl" />
+          <Artwork cover={playlist.cover} size="lg" rounded="rounded-2xl" className="shadow-xl" />
           <div className="space-y-2 flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#D1D8E3]">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#D1D5DB]">
                 {playlist.type === 'smart' ? 'Smart Playlist' : playlist.isCollaborative ? 'Collaborative Playlist' : 'Playlist'}
               </span>
               {playlist.type === 'smart' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#8B7CF6]/25 text-[#DDD6FE] text-[10px] font-semibold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1E293B] text-[#93C5FD] text-[10px] font-semibold">
                   <Sparkles size={10} /> Auto-Rules
                 </span>
               )}
               {playlist.isCollaborative && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#38BDF8]/20 text-[#7DD3FC] text-[10px] font-semibold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.08] text-[#93C5FD] text-[10px] font-semibold">
                   <Users size={10} /> Voting Enabled
                 </span>
               )}
             </div>
 
             <h1 className="text-3xl md:text-4xl font-extrabold text-white truncate">{playlist.name}</h1>
-            {playlist.description && <p className="text-xs md:text-sm text-[#A1ABB8] max-w-2xl">{playlist.description}</p>}
+            {playlist.description && <p className="text-xs md:text-sm text-[#9DA3AE] max-w-2xl">{playlist.description}</p>}
 
-            <p className="text-xs text-[#748091]">
-              By <span className="text-[#F3F5F8] font-medium">{playlist.ownerName}</span> · {rawItems.length} songs ·{' '}
+            <p className="text-xs text-[#6B7280]">
+              By <span className="text-[#F3F4F6] font-medium">{playlist.ownerName}</span> · {rawItems.length} songs ·{' '}
               {formatTotalDuration(playlist.totalDurationMs)}
               {playlist.collaborators?.length > 0 && ` · +${playlist.collaborators.map((c) => c.username).join(', ')}`}
             </p>
@@ -145,7 +145,7 @@ export function PlaylistPage() {
                 type="button"
                 disabled={!visibleTracks.length}
                 onClick={() => playContext(visibleTracks, 0, { type: 'playlist', id: playlist._id, name: playlist.name })}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1ED760] hover:bg-[#2EE570] text-[#07140C] font-bold text-xs disabled:opacity-40"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white font-semibold text-xs disabled:opacity-40"
               >
                 <Play size={15} fill="currentColor" /> Play
               </button>
@@ -165,7 +165,7 @@ export function PlaylistPage() {
                 <button
                   type="button"
                   onClick={() => setDupOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F59E0B]/15 hover:bg-[#F59E0B]/25 border border-[#F59E0B]/30 text-[#FCD34D] font-semibold text-xs"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#D99B4E]/15 hover:bg-[#D99B4E]/25 border border-[#D99B4E]/30 text-[#E8BA7A] font-semibold text-xs"
                 >
                   <CopyCheck size={14} /> Check Duplicates
                 </button>
@@ -174,7 +174,7 @@ export function PlaylistPage() {
               {playlist.type === 'smart' && isOwner && (
                 <Link
                   to={`/smart-playlist/${playlist._id}/edit`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#8B7CF6]/20 hover:bg-[#8B7CF6]/30 border border-[#8B7CF6]/35 text-[#DDD6FE] font-semibold text-xs"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#1E293B] hover:bg-[#273549] border border-[#3B82F6]/35 text-[#93C5FD] font-semibold text-xs"
                 >
                   <Sparkles size={14} /> Edit Smart Rules
                 </Link>
@@ -185,7 +185,7 @@ export function PlaylistPage() {
                   <Popover.Trigger asChild>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#F3F5F8] font-semibold text-xs"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#F3F4F6] font-semibold text-xs"
                     >
                       <UserPlus size={14} /> Invite
                     </button>
@@ -198,9 +198,9 @@ export function PlaylistPage() {
                           value={inviteUsername}
                           onChange={(e) => setInviteUsername(e.target.value)}
                           placeholder="Username"
-                          className="flex-1 px-3 py-1.5 rounded-lg bg-[#0A0C0F] border border-white/10 text-xs text-white focus:outline-none"
+                          className="flex-1 px-3 py-1.5 rounded-lg bg-[#0D0E11] border border-white/10 text-xs text-white focus:outline-none"
                         />
-                        <button type="submit" className="px-3 py-1.5 rounded-lg bg-[#1ED760] text-[#07140C] text-xs font-bold">
+                        <button type="submit" className="px-3 py-1.5 rounded-lg bg-[#3B82F6] text-white text-xs font-bold">
                           Add
                         </button>
                       </form>
@@ -214,7 +214,7 @@ export function PlaylistPage() {
                   type="button"
                   onClick={deletePlaylist}
                   aria-label="Delete playlist"
-                  className="p-2.5 rounded-full bg-white/[0.05] hover:bg-[#F43F5E]/20 text-[#A1ABB8] hover:text-[#FDA4AF] transition-colors"
+                  className="p-2.5 rounded-full bg-white/[0.05] hover:bg-[#D96B78]/20 text-[#9DA3AE] hover:text-[#F3A5AE] transition-colors"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -227,12 +227,12 @@ export function PlaylistPage() {
       {/* In-playlist filter */}
       <div className="flex items-center justify-between gap-3">
         <div className="relative w-full max-w-xs">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#748091]" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
           <input
             value={filterQ}
             onChange={(e) => setFilterQ(e.target.value)}
             placeholder="Filter inside playlist..."
-            className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#0A0C0F] border border-white/[0.08] text-xs text-white focus:outline-none focus:border-[#1ED760]/60"
+            className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#15171C] border border-white/[0.08] text-xs text-white focus:outline-none focus:border-[#3B82F6]/60"
           />
         </div>
         {canWrite && !filterQ && (

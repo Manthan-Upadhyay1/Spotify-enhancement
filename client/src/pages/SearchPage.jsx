@@ -64,7 +64,7 @@ export function SearchPage() {
         </div>
 
         {/* Scope toggle: Catalog vs My Library */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0A0C0F] border border-white/[0.08]">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#15171C] border border-white/[0.08]">
           {[
             ['catalog', 'Full Catalog'],
             ['library', 'My Library Only'],
@@ -75,7 +75,7 @@ export function SearchPage() {
               onClick={() => setScope(k)}
               className={cn(
                 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors',
-                scope === k ? 'bg-[#1ED760] text-[#07140C]' : 'text-[#A1ABB8] hover:text-white'
+                scope === k ? 'bg-[#3B82F6] text-white' : 'text-[#9DA3AE] hover:text-white'
               )}
             >
               {k === 'library' && <Library size={13} />}
@@ -88,12 +88,12 @@ export function SearchPage() {
       {/* Search bar + Filter toggle */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#748091]" />
+          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6B7280]" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Track title, artist, album..."
-            className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#0A0C0F] border border-white/10 text-sm text-white focus:outline-none focus:border-[#1ED760]"
+            className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#15171C] border border-white/10 text-sm text-white focus:outline-none focus:border-[#3B82F6]"
           />
         </div>
         <button
@@ -101,7 +101,7 @@ export function SearchPage() {
           onClick={() => setShowFilters((s) => !s)}
           className={cn(
             'inline-flex items-center gap-2 px-4 rounded-2xl border text-xs font-semibold transition-colors',
-            showFilters ? 'bg-[#8B7CF6]/15 border-[#8B7CF6]/40 text-[#C4B5FD]' : 'bg-white/[0.04] border-white/10 text-[#A1ABB8]'
+            showFilters ? 'bg-[#3B82F6]/15 border-[#3B82F6]/40 text-[#93C5FD]' : 'bg-[#15171C] border-white/10 text-[#9DA3AE]'
           )}
         >
           <Filter size={14} /> Filters
@@ -110,22 +110,22 @@ export function SearchPage() {
 
       {/* Mood pills */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-[#748091] mr-1">Mood:</span>
-        {(facets?.moods || ['focus', 'chill', 'workout', 'late-night', 'upbeat', 'melancholy']).map((m) => (
+        <span className="text-xs font-medium text-[#6B7280] mr-1">Mood:</span>
+        {(facets?.moods || ['party', 'late-night', 'romantic', 'workout', 'chill', 'upbeat']).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMood((cur) => (cur === m ? '' : m))}
             className={cn(
-              'px-3 py-1 rounded-full text-xs font-medium capitalize border transition-colors',
-              mood === m ? 'bg-[#8B7CF6] border-[#8B7CF6] text-white' : 'bg-white/[0.03] border-white/[0.08] text-[#A1ABB8] hover:text-white'
+              'px-3.5 py-1 rounded-full text-xs font-medium capitalize border transition-colors',
+              mood === m ? 'bg-[#3B82F6] border-[#3B82F6] text-white' : 'bg-transparent border-white/15 text-[#9DA3AE] hover:text-white'
             )}
           >
             {m}
           </button>
         ))}
         {(q || mood || genre || bpmMin || bpmMax || yearMin) && (
-          <button type="button" onClick={clearFilters} className="ml-auto inline-flex items-center gap-1 text-xs text-[#FDA4AF] hover:underline">
+          <button type="button" onClick={clearFilters} className="ml-auto inline-flex items-center gap-1 text-xs text-[#F3A5AE] hover:underline">
             <X size={13} /> Clear all
           </button>
         )}
@@ -133,13 +133,13 @@ export function SearchPage() {
 
       {/* Advanced Filters */}
       {showFilters && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 rounded-2xl bg-[#15171C] border border-white/[0.07]">
           <div>
-            <label className="block text-[11px] font-medium text-[#748091] mb-1">Genre</label>
+            <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Genre</label>
             <select
               value={genre}
               onChange={(e) => setGenre(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#0A0C0F] border border-white/10 text-xs text-white focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-[#0D0E11] border border-white/10 text-xs text-white focus:outline-none"
             >
               <option value="">All Genres</option>
               {(facets?.genres || []).map((g) => (
@@ -150,33 +150,33 @@ export function SearchPage() {
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-[#748091] mb-1">Min BPM</label>
+            <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Min BPM</label>
             <input
               type="number"
               value={bpmMin}
               onChange={(e) => setBpmMin(e.target.value)}
-              placeholder="e.g. 70"
-              className="w-full px-3 py-2 rounded-xl bg-[#0A0C0F] border border-white/10 text-xs text-white focus:outline-none"
+              placeholder="e.g. 90"
+              className="w-full px-3 py-2 rounded-xl bg-[#0D0E11] border border-white/10 text-xs text-white focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-[#748091] mb-1">Max BPM</label>
+            <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Max BPM</label>
             <input
               type="number"
               value={bpmMax}
               onChange={(e) => setBpmMax(e.target.value)}
-              placeholder="e.g. 115"
-              className="w-full px-3 py-2 rounded-xl bg-[#0A0C0F] border border-white/10 text-xs text-white focus:outline-none"
+              placeholder="e.g. 130"
+              className="w-full px-3 py-2 rounded-xl bg-[#0D0E11] border border-white/10 text-xs text-white focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-[#748091] mb-1">Released After Year</label>
+            <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Released After Year</label>
             <input
               type="number"
               value={yearMin}
               onChange={(e) => setYearMin(e.target.value)}
               placeholder="e.g. 2023"
-              className="w-full px-3 py-2 rounded-xl bg-[#0A0C0F] border border-white/10 text-xs text-white focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-[#0D0E11] border border-white/10 text-xs text-white focus:outline-none"
             />
           </div>
         </div>

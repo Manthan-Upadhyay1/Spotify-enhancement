@@ -10,9 +10,9 @@ import { usePlayerStore } from '../store/playerStore.js';
 import { Artwork } from '../components/common/Artwork.jsx';
 
 const FIELDS = [
-  { key: 'mood', label: 'Mood', kind: 'mood', ops: ['is', 'isNot'], defaultOp: 'is', defaultVal: 'focus' },
-  { key: 'genre', label: 'Genre', kind: 'genre', ops: ['is', 'isNot'], defaultOp: 'is', defaultVal: 'Electronic' },
-  { key: 'bpm', label: 'Tempo (BPM)', kind: 'number', ops: ['lt', 'gt', 'between'], defaultOp: 'lt', defaultVal: 110 },
+  { key: 'mood', label: 'Mood', kind: 'mood', ops: ['is', 'isNot'], defaultOp: 'is', defaultVal: 'late-night' },
+  { key: 'genre', label: 'Genre', kind: 'genre', ops: ['is', 'isNot'], defaultOp: 'is', defaultVal: 'Bollywood' },
+  { key: 'bpm', label: 'Tempo (BPM)', kind: 'number', ops: ['lt', 'gt', 'between'], defaultOp: 'lt', defaultVal: 126 },
   { key: 'energy', label: 'Energy (0–100)', kind: 'number', ops: ['gt', 'lt', 'between'], defaultOp: 'gt', defaultVal: 60 },
   { key: 'valence', label: 'Positivity (0–100)', kind: 'number', ops: ['gt', 'lt', 'between'], defaultOp: 'gt', defaultVal: 50 },
   { key: 'releaseYear', label: 'Release Year', kind: 'number', ops: ['is', 'gt', 'lt', 'between'], defaultOp: 'gt', defaultVal: 2022 },
@@ -46,8 +46,8 @@ export function SmartPlaylistBuilderPage() {
   const [sortBy, setSortBy] = useState('bpm');
   const [limit, setLimit] = useState(50);
   const [rules, setRules] = useState([
-    { field: 'mood', operator: 'is', value: 'focus' },
-    { field: 'bpm', operator: 'lt', value: 110 },
+    { field: 'mood', operator: 'is', value: 'late-night' },
+    { field: 'bpm', operator: 'lt', value: 126 },
   ]);
   const [preview, setPreview] = useState([]);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -161,68 +161,68 @@ export function SmartPlaylistBuilderPage() {
   return (
     <div className="space-y-6 pb-8 max-w-5xl">
       <div className="flex items-center gap-3">
-        <div className="w-11 h-11 rounded-2xl bg-[#8B7CF6]/20 border border-[#8B7CF6]/40 flex items-center justify-center text-[#C4B5FD]">
+        <div className="w-11 h-11 rounded-2xl bg-[#1E293B] border border-[#3B82F6]/40 flex items-center justify-center text-[#93C5FD]">
           <Sparkles size={22} />
         </div>
         <div>
           <h1 className="text-2xl font-extrabold text-white">{isEdit ? 'Edit Smart Playlist' : 'Smart Playlist Builder'}</h1>
-          <p className="text-xs text-[#A1ABB8]">Define dynamic rules and preview matching songs in real time.</p>
+          <p className="text-xs text-[#9DA3AE]">Define dynamic rules and preview matching songs in real time.</p>
         </div>
       </div>
 
       <form onSubmit={saveSmartPlaylist} className="grid lg:grid-cols-[1.25fr_1fr] gap-6">
         {/* Left: Rule Editor */}
-        <div className="studio-panel p-5 space-y-5 bg-[#12151B]">
+        <div className="studio-panel p-5 space-y-5 bg-[#15171C]">
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-medium text-[#A1ABB8] mb-1">Playlist Name</label>
+              <label className="block text-xs font-medium text-[#9DA3AE] mb-1">Playlist Name</label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0C0F] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8B7CF6]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E11] border border-white/10 text-sm text-white focus:outline-none focus:border-[#3B82F6]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#A1ABB8] mb-1">Description</label>
+              <label className="block text-xs font-medium text-[#9DA3AE] mb-1">Description</label>
               <input
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Optional note about these rules"
-                className="w-full px-3.5 py-2 rounded-xl bg-[#0A0C0F] border border-white/10 text-xs text-white focus:outline-none focus:border-[#8B7CF6]"
+                className="w-full px-3.5 py-2 rounded-xl bg-[#0D0E11] border border-white/10 text-xs text-white focus:outline-none focus:border-[#3B82F6]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-medium text-[#748091] mb-1">Match</label>
+              <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Match</label>
               <select
                 value={match}
                 onChange={(e) => setMatch(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#0A0C0F] border border-white/10 text-xs text-white"
+                className="w-full px-3 py-2 rounded-xl bg-[#0D0E11] border border-white/10 text-xs text-white"
               >
                 <option value="all">ALL rules (AND)</option>
                 <option value="any">ANY rule (OR)</option>
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#748091] mb-1">Source Scope</label>
+              <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Source Scope</label>
               <select
                 value={scope}
                 onChange={(e) => setScope(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#0A0C0F] border border-white/10 text-xs text-white"
+                className="w-full px-3 py-2 rounded-xl bg-[#0D0E11] border border-white/10 text-xs text-white"
               >
                 <option value="catalog">Full Catalog</option>
                 <option value="library">Liked Library Only</option>
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#748091] mb-1">Sort By</label>
+              <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Sort By</label>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#0A0C0F] border border-white/10 text-xs text-white"
+                className="w-full px-3 py-2 rounded-xl bg-[#0D0E11] border border-white/10 text-xs text-white"
               >
                 <option value="bpm">Tempo (BPM)</option>
                 <option value="energy">Energy</option>
@@ -235,11 +235,11 @@ export function SmartPlaylistBuilderPage() {
           {/* Rules */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#A1ABB8]">Rules</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#9DA3AE]">Rules</span>
               <button
                 type="button"
-                onClick={() => setRules((r) => [...r, { field: 'energy', operator: 'gt', value: 50 }])}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#C4B5FD] hover:text-white"
+                onClick={() => setRules((r) => [...r, { field: 'energy', operator: 'gt', value: 70 }])}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#60A5FA] hover:text-white"
               >
                 <Plus size={14} /> Add Rule
               </button>
@@ -248,11 +248,11 @@ export function SmartPlaylistBuilderPage() {
             {rules.map((rule, idx) => {
               const def = FIELDS.find((f) => f.key === rule.field) || FIELDS[0];
               return (
-                <div key={idx} className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-[#0A0C0F] border border-white/[0.07]">
+                <div key={idx} className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-[#0D0E11] border border-white/[0.07]">
                   <select
                     value={rule.field}
                     onChange={(e) => changeField(idx, e.target.value)}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#181C24] text-xs text-white border border-white/10"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#1F2229] text-xs text-white border border-white/10"
                   >
                     {FIELDS.map((f) => (
                       <option key={f.key} value={f.key}>
@@ -264,7 +264,7 @@ export function SmartPlaylistBuilderPage() {
                   <select
                     value={rule.operator}
                     onChange={(e) => updateRule(idx, { operator: e.target.value })}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#181C24] text-xs text-[#C4B5FD] border border-white/10"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#1F2229] text-xs text-[#93C5FD] border border-white/10"
                   >
                     {def.ops.map((op) => (
                       <option key={op} value={op}>
@@ -350,20 +350,20 @@ export function SmartPlaylistBuilderPage() {
 
           <div className="flex items-center justify-between pt-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-[#748091]">Max tracks:</span>
+              <span className="text-xs text-[#6B7280]">Max tracks:</span>
               <input
                 type="number"
                 min={1}
                 max={500}
                 value={limit}
                 onChange={(e) => setLimit(e.target.value)}
-                className="w-20 px-2.5 py-1.5 rounded-lg bg-[#0A0C0F] border border-white/10 text-xs text-white"
+                className="w-20 px-2.5 py-1.5 rounded-lg bg-[#0D0E11] border border-white/10 text-xs text-white"
               />
             </div>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#8B7CF6] hover:bg-[#9E91F8] text-white font-semibold text-xs disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white font-semibold text-xs disabled:opacity-50"
             >
               <Save size={14} />
               {saving ? 'Saving...' : isEdit ? 'Update Smart Playlist' : 'Create Smart Playlist'}
@@ -376,7 +376,7 @@ export function SmartPlaylistBuilderPage() {
           <div className="flex items-center justify-between mb-3">
             <div>
               <h2 className="text-sm font-bold text-white">Live Match Preview</h2>
-              <p className="text-[11px] text-[#748091]">
+              <p className="text-[11px] text-[#6B7280]">
                 {previewLoading ? 'Evaluating rules...' : `${preview.length} matching track${preview.length === 1 ? '' : 's'}`}
               </p>
             </div>
@@ -384,7 +384,7 @@ export function SmartPlaylistBuilderPage() {
               <button
                 type="button"
                 onClick={() => playContext(preview, 0, { type: 'smart', name })}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1ED760] text-[#07140C] text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-semibold"
               >
                 <Play size={12} fill="currentColor" /> Play Preview
               </button>

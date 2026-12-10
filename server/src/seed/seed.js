@@ -1,4 +1,7 @@
 import bcrypt from 'bcryptjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
 import {
@@ -21,87 +24,77 @@ import {
 import { coverFor } from '../utils/cover.js';
 import { nKeysBetween } from '../utils/fractionalIndex.js';
 import { toSnapshot } from '../services/track.service.js';
-import { generateAudio } from './generateAudio.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const MEDIA_DIR = path.resolve(__dirname, '../../media');
+
+function estimateMp3DurationMs(filename) {
+  try {
+    const stat = fs.statSync(path.join(MEDIA_DIR, filename));
+    // Approximate duration for ~320kbps MP3 (40 KB/sec), clamped cleanly
+    return Math.max(120_000, Math.min(600_000, Math.round((stat.size / 40_000) * 1000)));
+  } catch {
+    return 240_000;
+  }
+}
+
+function makeCover(seed, imageFile, glyph = 'disc') {
+  const base = coverFor(seed, glyph);
+  return { ...base, imageUrl: `/covers/${imageFile}` };
+}
 
 const ARTISTS_DATA = [
-  { name: 'Kaelen Vance', bio: 'Analog synthscapes and nocturnal architecture.', genres: ['Synthwave', 'Electronic'], monthlyListeners: 1420000, verified: true },
-  { name: 'Nora Lin', bio: 'Dusty tape loops, Rhodes chords and late-night beats.', genres: ['Lo-Fi', 'Jazz Hop'], monthlyListeners: 980000, verified: true },
-  { name: 'Glass Harbor', bio: 'Dreamy coastal indie rock with shimmering guitars.', genres: ['Indie', 'Alternative'], monthlyListeners: 2150000, verified: true },
-  { name: 'Soren & The Pulse', bio: 'High-tempo melodic techno and kinetic percussion.', genres: ['Electronic', 'Synthwave'], monthlyListeners: 1790000, verified: true },
-  { name: 'Mila Solis', bio: 'Velvet R&B vocals over warm sub-bass.', genres: ['R&B', 'Lo-Fi'], monthlyListeners: 1120000, verified: true },
-  { name: 'Atelier Koto', bio: 'Minimalist acoustic-electronic textures for deep work.', genres: ['Ambient', 'Lo-Fi'], monthlyListeners: 640000, verified: true },
-  { name: 'Velvet Telemetry', bio: 'Alternative post-punk rhythms and cinematic strings.', genres: ['Alternative', 'Indie'], monthlyListeners: 890000, verified: false },
-  { name: 'Juniper District', bio: 'Warm brass, vinyl crackle, and upright bass.', genres: ['Jazz Hop', 'R&B'], monthlyListeners: 760000, verified: true },
+  { name: 'TaBiz', bio: 'Bollywood melodic techno, mashups & progressive club edits.', genres: ['Bollywood', 'EDM', 'Mashup'], monthlyListeners: 2450000, verified: true, img: '14_midnight_melodies.jpg' },
+  { name: 'Yo Yo Honey Singh', bio: 'Chart-topping hip-hop, party anthems and club bangers.', genres: ['Bollywood', 'Club'], monthlyListeners: 4120000, verified: true, img: '14_music_on.jpg' },
+  { name: 'Shreya Ghoshal', bio: 'Iconic playback vocalist blending classical grace with modern remixes.', genres: ['Bollywood', 'Romantic'], monthlyListeners: 5200000, verified: true, img: '03_tranquility.jpg' },
+  { name: 'Madhubanti Bagchi', bio: 'Sultry contemporary Bollywood vocals & nocturnal grooves.', genres: ['Bollywood', 'Melodic Techno'], monthlyListeners: 1980000, verified: true, img: '15_higher_dreams.jpg' },
+  { name: 'Kailash Kher & Shaan', bio: 'Timeless Sufi-pop and romantic Bollywood classics.', genres: ['Bollywood', 'Romantic'], monthlyListeners: 3100000, verified: true, img: '15_harmony.jpg' },
+  { name: 'KK & Pritam', bio: 'Unforgettable romantic melodies reimagined with EDM textures.', genres: ['Bollywood', 'EDM'], monthlyListeners: 3850000, verified: true, img: '19_the_harmony.jpg' },
+  { name: 'Muhammad Samie', bio: 'Soulful acoustic & spiritual Bollywood fusion.', genres: ['Bollywood', 'Chill'], monthlyListeners: 890000, verified: true, img: '11_acoustic_soul.jpg' },
+  { name: 'Falu & Classics', bio: 'Retro Bollywood classics re-engineered for modern sound systems.', genres: ['Bollywood', 'Dubstep'], monthlyListeners: 1340000, verified: true, img: '16_retro_classics.jpg' },
 ];
 
 const ALBUMS_DATA = [
-  { title: 'Obsidian Skyline', artistIdx: 0, year: 2025, type: 'album', genres: ['Synthwave', 'Electronic'] },
-  { title: 'Rain on Cassette', artistIdx: 1, year: 2024, type: 'album', genres: ['Lo-Fi', 'Jazz Hop'] },
-  { title: 'Tidal Echoes', artistIdx: 2, year: 2023, type: 'album', genres: ['Indie', 'Alternative'] },
-  { title: 'Kinetic Meridian', artistIdx: 3, year: 2025, type: 'album', genres: ['Electronic', 'Synthwave'] },
-  { title: 'Amber Afterhours', artistIdx: 4, year: 2024, type: 'album', genres: ['R&B', 'Lo-Fi'] },
-  { title: 'Quiet Blueprints', artistIdx: 5, year: 2026, type: 'album', genres: ['Ambient'] },
-  { title: 'Signal & Static', artistIdx: 6, year: 2022, type: 'album', genres: ['Alternative', 'Indie'] },
-  { title: 'Midnight Espresso', artistIdx: 7, year: 2023, type: 'album', genres: ['Jazz Hop', 'R&B'] },
-  { title: 'Neon Transit EP', artistIdx: 0, year: 2026, type: 'ep', genres: ['Synthwave'] },
-  { title: 'Paper Lanterns', artistIdx: 5, year: 2021, type: 'album', genres: ['Ambient', 'Lo-Fi'] },
+  { title: 'Midnight Bollywood Techno', artistIdx: 0, year: 2025, type: 'album', genres: ['Bollywood', 'Melodic Techno'], img: '14_midnight_melodies.jpg' },
+  { title: 'Club Anthem Sessions', artistIdx: 1, year: 2024, type: 'album', genres: ['Bollywood', 'Club'], img: '14_music_on.jpg' },
+  { title: 'Broken Love & Reprises', artistIdx: 2, year: 2024, type: 'album', genres: ['Bollywood', 'Romantic'], img: '03_tranquility.jpg' },
+  { title: 'Progressive Mashup Vault', artistIdx: 0, year: 2025, type: 'album', genres: ['Mashup', 'EDM'], img: '16_electronic_beats.jpg' },
+  { title: 'Retro Reimagined', artistIdx: 7, year: 2023, type: 'album', genres: ['Bollywood', 'Dubstep'], img: '07_retro_vibes.jpg' },
+  { title: 'Afterhours Romantic Mix', artistIdx: 5, year: 2025, type: 'album', genres: ['Bollywood', 'Romantic'], img: '05_dream_bigger.jpg' },
 ];
 
+// [title, artistIdx, albumIdx, bpm, energy, valence, moods, genres, year, versionLabel, isrc, audioFile, coverFile]
 const TRACK_SPECS = [
-  // Album 0: Obsidian Skyline
-  ['Midnight Static', 0, 214000, 102, 64, 48, ['late-night', 'focus'], 'Album Version', 'ISRC-RES-001', 'groove-1.wav'],
-  ['Chromium Dawn', 0, 238000, 118, 76, 62, ['late-night', 'upbeat'], 'Album Version', 'ISRC-RES-002', 'groove-3.wav'],
-  ['Glass Overpass', 0, 196000, 96, 54, 44, ['focus', 'chill'], 'Album Version', 'ISRC-RES-003', 'groove-2.wav'],
-  ['Horizon Line', 0, 252000, 124, 82, 70, ['workout', 'upbeat'], 'Album Version', 'ISRC-RES-004', 'groove-6.wav'],
-  // Album 1: Rain on Cassette
-  ['Warm Vinyl Fog', 1, 168000, 78, 34, 52, ['chill', 'focus'], 'Album Version', 'ISRC-RES-005', 'groove-4.wav'],
-  ['Library Window', 1, 184000, 84, 38, 58, ['focus', 'chill'], 'Album Version', 'ISRC-RES-006', 'groove-7.wav'],
-  ['Tea at 2AM', 1, 154000, 74, 28, 42, ['late-night', 'chill'], 'Album Version', 'ISRC-RES-007', 'groove-4.wav'],
-  ['Subway Sketches', 1, 192000, 90, 46, 61, ['focus', 'upbeat'], 'Album Version', 'ISRC-RES-008', 'groove-1.wav'],
-  // Album 2: Tidal Echoes
-  ['Saltwater Static', 2, 224000, 116, 72, 68, ['upbeat', 'chill'], 'Album Version', 'ISRC-RES-009', 'groove-5.wav'],
-  ['Golden Hour Ferry', 2, 241000, 108, 65, 79, ['upbeat', 'chill'], 'Album Version', 'ISRC-RES-010', 'groove-8.wav'],
-  ['Lighthouse Tape', 2, 209000, 92, 48, 39, ['melancholy', 'chill'], 'Album Version', 'ISRC-RES-011', 'groove-2.wav'],
-  ['Harbor Lights', 2, 198000, 122, 78, 74, ['upbeat', 'workout'], 'Album Version', 'ISRC-RES-012', 'groove-3.wav'],
-  // Album 3: Kinetic Meridian
-  ['Velocity Vector', 3, 218000, 134, 92, 72, ['workout', 'upbeat'], 'Album Version', 'ISRC-RES-013', 'groove-6.wav'],
-  ['Carbon Sprint', 3, 205000, 140, 96, 66, ['workout'], 'Album Version', 'ISRC-RES-014', 'groove-6.wav'],
-  ['Threshold 130', 3, 246000, 130, 88, 60, ['workout', 'late-night'], 'Album Version', 'ISRC-RES-015', 'groove-3.wav'],
-  ['Afterburner', 3, 190000, 128, 86, 78, ['workout', 'upbeat'], 'Album Version', 'ISRC-RES-016', 'groove-8.wav'],
-  // Album 4: Amber Afterhours
-  ['Velvet Streetlight', 4, 211000, 88, 52, 54, ['late-night', 'chill'], 'Album Version', 'ISRC-RES-017', 'groove-1.wav'],
-  ['Silk & Static', 4, 195000, 82, 44, 49, ['chill', 'melancholy'], 'Album Version', 'ISRC-RES-018', 'groove-4.wav'],
-  ['Solstice Glow', 4, 228000, 98, 60, 71, ['upbeat', 'chill'], 'Album Version', 'ISRC-RES-019', 'groove-2.wav'],
-  ['Moonlit Corridor', 4, 204000, 76, 36, 35, ['late-night', 'melancholy'], 'Album Version', 'ISRC-RES-020', 'groove-7.wav'],
-  // Album 5: Quiet Blueprints
-  ['Graphite Grid', 5, 260000, 72, 22, 46, ['focus', 'chill'], 'Album Version', 'ISRC-RES-021', 'groove-7.wav'],
-  ['Stillness Study I', 5, 234000, 68, 18, 40, ['focus'], 'Album Version', 'ISRC-RES-022', 'groove-7.wav'],
-  ['Parallel Rooms', 5, 245000, 86, 30, 50, ['focus', 'chill'], 'Album Version', 'ISRC-RES-023', 'groove-4.wav'],
-  ['Soft Geometry', 5, 219000, 94, 38, 55, ['focus', 'late-night'], 'Album Version', 'ISRC-RES-024', 'groove-1.wav'],
-  // Album 6: Signal & Static
-  ['Broken Antenna', 6, 212000, 126, 84, 41, ['workout', 'melancholy'], 'Album Version', 'ISRC-RES-025', 'groove-6.wav'],
-  ['Grey Platform', 6, 230000, 112, 68, 34, ['melancholy', 'late-night'], 'Album Version', 'ISRC-RES-026', 'groove-5.wav'],
-  ['Northern Rail', 6, 201000, 119, 77, 58, ['workout', 'upbeat'], 'Album Version', 'ISRC-RES-027', 'groove-8.wav'],
-  ['Last Train Out', 6, 248000, 96, 50, 32, ['melancholy', 'chill'], 'Album Version', 'ISRC-RES-028', 'groove-2.wav'],
-  // Album 7: Midnight Espresso
-  ['Bistro Corner', 7, 176000, 88, 45, 66, ['chill', 'focus'], 'Album Version', 'ISRC-RES-029', 'groove-1.wav'],
-  ['Brass & Rain', 7, 198000, 92, 49, 59, ['chill', 'late-night'], 'Album Version', 'ISRC-RES-030', 'groove-2.wav'],
-  ['Roasted Notes', 7, 165000, 84, 42, 64, ['focus', 'chill'], 'Album Version', 'ISRC-RES-031', 'groove-4.wav'],
-  ['Fifth Avenue Swing', 7, 206000, 114, 71, 82, ['upbeat'], 'Album Version', 'ISRC-RES-032', 'groove-5.wav'],
-  // Album 8: Neon Transit EP (includes alternate ISRC version of Midnight Static!)
-  ['Midnight Static (Radio Edit)', 8, 178000, 102, 66, 50, ['late-night', 'focus'], 'Radio Edit', 'ISRC-RES-001', 'groove-1.wav'],
-  ['Chrome Corridor', 8, 222000, 124, 80, 62, ['workout', 'late-night'], 'EP Version', 'ISRC-RES-033', 'groove-3.wav'],
-  ['Night Bus 404', 8, 208000, 110, 62, 48, ['late-night', 'focus'], 'EP Version', 'ISRC-RES-034', 'groove-5.wav'],
-  ['Signal Fade (Live)', 8, 240000, 98, 56, 45, ['late-night', 'melancholy'], 'Live', 'ISRC-RES-003', 'groove-2.wav'],
-  // Album 9: Paper Lanterns
-  ['Cedar Courtyard', 9, 250000, 70, 20, 52, ['focus', 'chill'], 'Album Version', 'ISRC-RES-035', 'groove-7.wav'],
-  ['Origami Dusk', 9, 216000, 80, 32, 48, ['focus', 'melancholy'], 'Album Version', 'ISRC-RES-036', 'groove-4.wav'],
+  ['Aaj Ki Raat (Melodic Techno)', 3, 0, 124, 84, 62, ['late-night', 'party'], ['Bollywood', 'Melodic Techno'], 2025, 'Melodic Techno Remix', 'ISRC-BOL-001', 'Aaj Ki Raat (TaBiz Melodic Techno Remix) Madhubanti Bagchi X TaBiz.mp3', '14_midnight_melodies.jpg'],
+  ['Aankhon Se Tune Kya Keh Diya', 0, 5, 126, 78, 72, ['romantic', 'upbeat'], ['Bollywood', 'EDM'], 2024, 'EDM Mix', 'ISRC-BOL-002', 'Aankhon Se Tune Kya Keh Diya (TaBiz EDM Mix).mp3', '01_dreamscape.jpg'],
+  ['Ae Ajnabi X Love Is Gone', 0, 3, 128, 82, 48, ['romantic', 'late-night'], ['Mashup', 'EDM'], 2025, 'Mashup Mix', 'ISRC-BOL-003', 'Ae Ajnabi X Love Is Gone (TaBiz Mashup Mix).mp3', '08_cosmic_journey.jpg'],
+  ['Arabic Kuthu — Halamithi Habibo', 0, 1, 122, 90, 88, ['party', 'workout', 'upbeat'], ['Bollywood', 'Club'], 2024, 'Club Remix', 'ISRC-BOL-004', 'Arabic Kuthu - Halamithi Habibo (TaBiz Remix).mp3', '10_live_beats.jpg'],
+  ['Chaar Bottle Vodka', 1, 1, 130, 94, 86, ['party', 'workout'], ['Bollywood', 'Club'], 2023, 'Party Animal Mix', 'ISRC-BOL-005', 'Chaar Bottle Vodka (TaBiz Party Animal Mix) Yo Yo Honey Singh X TaBiz.mp3', '14_music_on.jpg'],
+  ['Chand Sifarish', 4, 3, 128, 86, 76, ['romantic', 'upbeat'], ['Bollywood', 'EDM'], 2025, 'Progressive House Mix', 'ISRC-BOL-006', 'Chand Sifarish (TaBiz Progressive House Mix) KSHMR X Kailash Kher X Shaan X TaBiz.mp3', '15_harmony.jpg'],
+  ['Dekha Tujhe To', 0, 4, 132, 88, 65, ['late-night', 'workout'], ['Bollywood', 'EDM'], 2024, 'Cyberpunk Remix', 'ISRC-BOL-007', 'Dekha Tujhe To (Cyberpunk Remix).mp3', '12_cosmic_sounds.jpg'],
+  ['Dil Ibaadat', 5, 5, 124, 76, 52, ['romantic', 'late-night'], ['Bollywood', 'Romantic'], 2024, 'Cyberpunk Remix', 'ISRC-BOL-008', 'Dil Ibaadat (TaBiz Cyberpunk Remix).mp3', '05_dream_bigger.jpg'],
+  ['Jehda Nasha', 0, 3, 126, 85, 74, ['party', 'upbeat'], ['Mashup', 'EDM'], 2025, 'EDM Edition', 'ISRC-BOL-009', 'Jehda Nasha Remix (TaBiz Mashup Mix) EDM Edition.mp3', '16_electronic_beats.jpg'],
+  ['Jhalak Dikhhla Jaa', 0, 1, 134, 92, 80, ['party', 'workout'], ['Bollywood', 'Club'], 2024, 'Private Party Edition', 'ISRC-BOL-010', 'Jhalak Dikhhla Jaa (TaBiz Remix) Private Party Edition.mp3', '18_electronic_beats.jpg'],
+  ['Kabhi Haa Kabhi Naa X DJ Got Us', 0, 3, 126, 84, 82, ['upbeat', 'party'], ['Mashup', 'Bollywood'], 2024, 'Mashup Mix', 'ISRC-BOL-011', 'Kabhi Haa Kabhi Naa X Dj Got Is Falling In Love Again (TaBiz Mashup Mix).mp3', '02_good_vibes.jpg'],
+  ['Kaho Na Kaho', 0, 0, 122, 74, 56, ['late-night', 'romantic'], ['Bollywood', 'EDM'], 2025, 'EDM Remix', 'ISRC-BOL-012', 'Kaho Na Kaho (TaBiz EDM Remix) Ft. Tasleema Nasreen Khan.mp3', '09_serenity.jpg'],
+  ['KGF — Gali Gali', 0, 4, 140, 96, 70, ['workout', 'party'], ['Bollywood', 'Dubstep'], 2023, 'Dubstep Remix', 'ISRC-BOL-013', 'KGF - Gali Gali (TaBiz Dubstep Remix) TaBiz X Zomboy.mp3', '07_retro_vibes.jpg'],
+  ['Kya Mujhe Pyar Hai', 5, 5, 124, 79, 54, ['romantic', 'chill'], ['Bollywood', 'Romantic'], 2025, 'Another Love Mix', 'ISRC-BOL-014', 'Kya Mujhe Pyar Hai (TaBiz Another Love Mix).mp3', '19_the_harmony.jpg'],
+  ['Kyaa Baat Haii 2.0', 0, 3, 120, 82, 84, ['party', 'upbeat'], ['Mashup', 'Club'], 2024, 'Mashup Mix', 'ISRC-BOL-015', 'Kyaa Baat Haii 2.0 Remix (TaBiz Mashup Mix).mp3', '04_retro_beats.jpg'],
+  ['Tera Aastan', 6, 2, 96, 58, 60, ['chill', 'romantic'], ['Bollywood', 'Chill'], 2024, 'Ambient Remix', 'ISRC-BOL-016', 'Muhmmad Samie - Tera Aastan (TaBiz Remix).mp3', '11_acoustic_soul.jpg'],
+  ['Ramta Jogi', 0, 4, 128, 88, 72, ['party', 'workout'], ['Bollywood', 'EDM'], 2023, 'Club Remix', 'ISRC-BOL-017', 'Ramta Jogi (TaBiz Remix).mp3', '12_higher_dreams.jpg'],
+  ['Saiyaan Ji', 1, 1, 126, 91, 83, ['party', 'club'], ['Bollywood', 'Club'], 2024, 'Club Mix', 'ISRC-BOL-018', 'Saiyaan Ji (TaBiz Club Mix) Yo Yo Honey Singh X Danny Brown X TaBiz.mp3', '10_city_lights.jpg'],
+  ['Silsila Ye Chahat Ka', 2, 2, 114, 68, 46, ['romantic', 'chill'], ['Bollywood', 'Romantic'], 2025, 'Broken Love Mix', 'ISRC-BOL-019', 'Silsila Ye Chahat Ka (TaBiz Broken Love Mix) TaBiz X Shreya Ghoshal.mp3', '03_tranquility.jpg'],
+  ['Dum Maro Dum (Ft. Falu)', 7, 4, 124, 83, 64, ['late-night', 'chill'], ['Bollywood', 'Melodic Techno'], 2023, 'Electronic Edit', 'ISRC-BOL-020', 'TaBiz - Dum Maro Dum (Ft. Falu).mp3', '16_retro_classics.jpg'],
+  ['Tum Mile (Love Reprise)', 5, 5, 128, 80, 68, ['romantic', 'upbeat'], ['Bollywood', 'EDM'], 2025, 'EDM Edition', 'ISRC-BOL-021', 'TaBiz X Martin Garrix - Tum Mile (TaBiz Love Reprise) EDM Edition.mp3', '05_lofi_vibes.jpg'],
+  ['Titliaan Warga', 0, 3, 118, 74, 58, ['chill', 'romantic'], ['Mashup', 'Bollywood'], 2024, 'Mashup Mix', 'ISRC-BOL-022', 'Titliaan Warga Remix (TaBiz Mashup Mix).mp3', '02_vibes.jpg'],
+  ['Yaar Naa Miley', 1, 1, 132, 93, 78, ['workout', 'party'], ['Bollywood', 'EDM'], 2023, 'EDM Remix', 'ISRC-BOL-023', 'Yaar Naa Miley (TaBiz EDM Remix) Yo Yo Honey Singh X TaBiz.mp3', '01_music_collection.jpg'],
+  ['Moscow Mashuka', 1, 1, 128, 90, 85, ['party', 'upbeat'], ['Bollywood', 'Club'], 2024, 'Club Remix', 'ISRC-BOL-024', 'Yo Yo Honey Singh - Moscow Mashuka (TaBiz Remix).mp3', '03_music_forever.jpg'],
+  ['Zara Zara (Heartbeat Edition)', 2, 2, 98, 62, 50, ['romantic', 'chill', 'late-night'], ['Bollywood', 'Romantic'], 2025, 'Heartbeat Edition', 'ISRC-BOL-025', 'Zara Zara (TaBiz Erotic Love Mix) Heartbeat Edition.mp3', '09_zen_melodies.jpg'],
+  // Alternate ISRC version of Track 0 to demo ISRC Duplicate Detection
+  ['Aaj Ki Raat (Club Edit)', 3, 0, 126, 86, 66, ['late-night', 'party'], ['Bollywood', 'Club'], 2025, 'Club Edit', 'ISRC-BOL-001', 'Aaj Ki Raat (TaBiz Melodic Techno Remix) Madhubanti Bagchi X TaBiz.mp3', '13_chill_zone.jpg'],
 ];
 
 async function seed() {
-  const audioInfo = generateAudio();
-  console.log(`[seed] audio ready (${audioInfo.created} created, ${audioInfo.total} total) in ${audioInfo.dir}`);
-
   await connectDB();
 
   await Promise.all([
@@ -120,6 +113,8 @@ async function seed() {
     ActionLog.deleteMany({}),
   ]);
   await ListeningHistory.deleteMany({}).catch(() => {});
+  await Track.collection.dropIndex('track_text').catch(() => {});
+  await Track.syncIndexes();
 
   const passwordHash = await bcrypt.hash('demo1234', 10);
   const [alex, maya] = await User.insertMany([
@@ -128,7 +123,7 @@ async function seed() {
       email: 'alex@resonance.app',
       displayName: 'Alex Rivera',
       passwordHash,
-      avatarColor: '#1ED760',
+      avatarColor: '#3B82F6',
       preferences: { homeLayout: DEFAULT_HOME_LAYOUT, confirmQueueReplace: true, reduceMotion: false },
     },
     {
@@ -136,13 +131,20 @@ async function seed() {
       email: 'maya@resonance.app',
       displayName: 'Maya Chen',
       passwordHash,
-      avatarColor: '#8B7CF6',
+      avatarColor: '#60A5FA',
       preferences: { homeLayout: DEFAULT_HOME_LAYOUT, confirmQueueReplace: true, reduceMotion: false },
     },
   ]);
 
   const artists = await Artist.insertMany(
-    ARTISTS_DATA.map((a) => ({ ...a, cover: coverFor(a.name, 'waves') }))
+    ARTISTS_DATA.map((a) => ({
+      name: a.name,
+      bio: a.bio,
+      genres: a.genres,
+      monthlyListeners: a.monthlyListeners,
+      verified: a.verified,
+      cover: makeCover(a.name, a.img, 'waves'),
+    }))
   );
 
   const albums = await Album.insertMany(
@@ -152,7 +154,7 @@ async function seed() {
         title: al.title,
         artistId: artist._id,
         artistName: artist.name,
-        cover: coverFor(`${artist.name}-${al.title}`, 'disc'),
+        cover: makeCover(`${artist.name}-${al.title}`, al.img, 'disc'),
         releaseDate: new Date(Date.UTC(al.year, 4, 15)),
         type: al.type,
         genres: al.genres,
@@ -162,113 +164,114 @@ async function seed() {
 
   const albumTrackNums = new Map();
   const tracks = await Track.insertMany(
-    TRACK_SPECS.map(([title, albumIdx, durationMs, bpm, energy, valence, moods, versionLabel, isrc, audioUrl], i) => {
+    TRACK_SPECS.map(([title, artistIdx, albumIdx, bpm, energy, valence, moods, genres, year, versionLabel, isrc, audioFile, coverFile], i) => {
+      const artist = artists[artistIdx];
       const album = albums[albumIdx];
       const num = (albumTrackNums.get(albumIdx) || 0) + 1;
       albumTrackNums.set(albumIdx, num);
       return {
         title,
-        artistIds: [album.artistId],
+        artistIds: [artist._id],
         albumId: album._id,
         trackNumber: num,
-        durationMs,
-        audioUrl,
-        explicit: i % 9 === 0,
-        artistNames: [album.artistName],
+        durationMs: estimateMp3DurationMs(audioFile),
+        audioUrl: audioFile,
+        explicit: false,
+        artistNames: [artist.name],
         albumTitle: album.title,
-        cover: album.cover,
-        audioFeatures: { bpm, energy, valence, danceability: Math.min(95, Math.round((energy + bpm * 0.4) * 0.65)) },
+        cover: makeCover(title, coverFile, 'disc'),
+        audioFeatures: { bpm, energy, valence, danceability: Math.min(96, Math.round((energy + bpm * 0.4) * 0.65)) },
         moods,
-        genres: album.genres,
-        language: 'English',
-        releaseYear: album.releaseDate.getUTCFullYear(),
+        genres,
+        language: 'Hindi',
+        releaseYear: year,
         versionLabel,
         isrc,
-        playCount: 15000 + ((i * 7919) % 280000),
+        playCount: 120000 + ((i * 19381) % 850000),
       };
     })
   );
 
-  // Folders (nested) for Alex
+  // Nested Folders for Alex
   const fPos = nKeysBetween(null, null, 3);
-  const workFolder = await Folder.create({ ownerId: alex._id, name: 'Work & Focus', parentId: null, ancestors: [], position: fPos[0], color: '#8B7CF6' });
-  const energyFolder = await Folder.create({ ownerId: alex._id, name: 'Motion & Energy', parentId: null, ancestors: [], position: fPos[1], color: '#1ED760' });
-  const sharedFolder = await Folder.create({ ownerId: alex._id, name: 'Shared Sessions', parentId: null, ancestors: [], position: fPos[2], color: '#38BDF8' });
+  const bollywoodFolder = await Folder.create({ ownerId: alex._id, name: 'Bollywood Vault', parentId: null, ancestors: [], position: fPos[0], color: '#3B82F6' });
+  const partyFolder = await Folder.create({ ownerId: alex._id, name: 'Club & Drive', parentId: null, ancestors: [], position: fPos[1], color: '#60A5FA' });
+  const sharedFolder = await Folder.create({ ownerId: alex._id, name: 'Shared Sessions', parentId: null, ancestors: [], position: fPos[2], color: '#94A3B8' });
   const [subPos] = nKeysBetween(null, null, 1);
-  const deepCodingFolder = await Folder.create({
+  const midnightFolder = await Folder.create({
     ownerId: alex._id,
-    name: 'Deep Coding',
-    parentId: workFolder._id,
-    ancestors: [workFolder._id],
+    name: 'Late Night Techno',
+    parentId: bollywoodFolder._id,
+    ancestors: [bollywoodFolder._id],
     position: subPos,
-    color: '#A78BFA',
+    color: '#3B82F6',
   });
 
   // Tags for Alex
   const tagDefs = [
-    ['deep-work', '#8B7CF6'],
-    ['night-drive', '#38BDF8'],
-    ['gym', '#1ED760'],
-    ['vinyl', '#F59E0B'],
-    ['vocals', '#F472B6'],
-    ['instrumental', '#2DD4BF'],
+    ['bollywood', '#3B82F6'],
+    ['club', '#60A5FA'],
+    ['night-drive', '#94A3B8'],
+    ['romantic', '#E11D48'],
+    ['mashup', '#8B5CF6'],
+    ['gym', '#10B981'],
   ];
   const tags = await Tag.insertMany(tagDefs.map(([name, color]) => ({ ownerId: alex._id, name, color })));
   const tagByName = Object.fromEntries(tags.map((t) => [t.name, t]));
 
-  // Playlists for Alex
+  // Playlists for Alex (all with real cover images!)
   const pPosRoot = nKeysBetween(null, null, 3);
   const plLateNight = await Playlist.create({
     ownerId: alex._id,
     ownerName: alex.username,
-    name: 'Late Night Architecture',
-    description: 'Synths and warm grooves for midnight builds. Contains 1 exact & 1 version duplicate to demo Duplicate Guard.',
-    folderId: deepCodingFolder._id,
+    name: 'Midnight Bollywood Techno',
+    description: 'Deep melodic Bollywood remixes for late-night drives. Includes 1 exact & 1 ISRC duplicate to test Duplicate Guard.',
+    folderId: midnightFolder._id,
     position: 'a0',
     visibility: 'public',
-    cover: coverFor('Late Night Architecture', 'moon'),
+    cover: makeCover('Midnight Bollywood Techno', '14_midnight_melodies.jpg', 'moon'),
   });
 
   const plRoadtrip = await Playlist.create({
     ownerId: alex._id,
     ownerName: alex.username,
-    name: 'Friday Night Roadtrip',
+    name: 'Desi Club Roadtrip',
     description: 'Collaborative session with Maya — vote tracks up or down in real time.',
     folderId: sharedFolder._id,
     position: 'a0',
     visibility: 'public',
     isCollaborative: true,
     collaborators: [{ userId: maya._id, username: maya.username, role: 'editor' }],
-    cover: coverFor('Friday Night Roadtrip', 'sparkles'),
+    cover: makeCover('Desi Club Roadtrip', '10_city_lights.jpg', 'sparkles'),
   });
 
-  const plCardio = await Playlist.create({
+  const plGym = await Playlist.create({
     ownerId: alex._id,
     ownerName: alex.username,
-    name: 'Cardio Pulse',
-    description: 'High BPM electronic & synthwave for runs.',
-    folderId: energyFolder._id,
+    name: 'High-BPM Bollywood Gym',
+    description: 'Heavy bass drops, dubstep & party anthems.',
+    folderId: partyFolder._id,
     position: 'a0',
     visibility: 'private',
-    cover: coverFor('Cardio Pulse', 'zap'),
+    cover: makeCover('High-BPM Bollywood Gym', '18_electronic_beats.jpg', 'zap'),
   });
 
-  const plSunday = await Playlist.create({
+  const plRomantic = await Playlist.create({
     ownerId: alex._id,
     ownerName: alex.username,
-    name: 'Sunday Vinyl',
-    description: 'Lo-fi, jazz hop and coastal indie.',
+    name: 'Romantic Reprises',
+    description: 'Soulful Bollywood love mashups & chill reprises.',
     folderId: null,
     position: pPosRoot[0],
     visibility: 'public',
-    cover: coverFor('Sunday Vinyl', 'disc'),
+    cover: makeCover('Romantic Reprises', '03_tranquility.jpg', 'heart'),
   });
 
-  const plSmartFocus = await Playlist.create({
+  const plSmartLate = await Playlist.create({
     ownerId: alex._id,
     ownerName: alex.username,
-    name: 'Focus Flow (< 105 BPM)',
-    description: 'Auto-updating smart playlist: mood = focus AND BPM < 105.',
+    name: 'Smart: Late Night (< 126 BPM)',
+    description: 'Auto-updating smart playlist: mood = late-night AND BPM < 126.',
     folderId: null,
     position: pPosRoot[1],
     visibility: 'public',
@@ -277,24 +280,24 @@ async function seed() {
       match: 'all',
       scope: 'catalog',
       rules: [
-        { field: 'mood', operator: 'is', value: 'focus' },
-        { field: 'bpm', operator: 'lt', value: 105 },
+        { field: 'mood', operator: 'is', value: 'late-night' },
+        { field: 'bpm', operator: 'lt', value: 126 },
       ],
       limit: 50,
       sortBy: 'bpm',
     },
-    cover: coverFor('Focus Flow', 'sparkles'),
-    trackCount: tracks.filter((t) => t.moods.includes('focus') && t.audioFeatures.bpm < 105).length,
+    cover: makeCover('Smart Late Night', '08_cosmic_journey.jpg', 'sparkles'),
+    trackCount: tracks.filter((t) => t.moods.includes('late-night') && t.audioFeatures.bpm < 126).length,
     totalDurationMs: tracks
-      .filter((t) => t.moods.includes('focus') && t.audioFeatures.bpm < 105)
+      .filter((t) => t.moods.includes('late-night') && t.audioFeatures.bpm < 126)
       .reduce((s, t) => s + t.durationMs, 0),
   });
 
-  const plSmartEnergy = await Playlist.create({
+  const plSmartParty = await Playlist.create({
     ownerId: alex._id,
     ownerName: alex.username,
-    name: 'High Energy Boost',
-    description: 'Auto-updating smart playlist: energy > 70 AND BPM > 115.',
+    name: 'Smart: High Energy Party',
+    description: 'Auto-updating smart playlist: energy > 82 AND BPM > 124.',
     folderId: null,
     position: pPosRoot[2],
     visibility: 'public',
@@ -303,20 +306,19 @@ async function seed() {
       match: 'all',
       scope: 'catalog',
       rules: [
-        { field: 'energy', operator: 'gt', value: 70 },
-        { field: 'bpm', operator: 'gt', value: 115 },
+        { field: 'energy', operator: 'gt', value: 82 },
+        { field: 'bpm', operator: 'gt', value: 124 },
       ],
       limit: 50,
       sortBy: 'energy',
     },
-    cover: coverFor('High Energy Boost', 'flame'),
-    trackCount: tracks.filter((t) => t.audioFeatures.energy > 70 && t.audioFeatures.bpm > 115).length,
+    cover: makeCover('Smart High Energy', '16_electronic_beats.jpg', 'flame'),
+    trackCount: tracks.filter((t) => t.audioFeatures.energy > 82 && t.audioFeatures.bpm > 124).length,
     totalDurationMs: tracks
-      .filter((t) => t.audioFeatures.energy > 70 && t.audioFeatures.bpm > 115)
+      .filter((t) => t.audioFeatures.energy > 82 && t.audioFeatures.bpm > 124)
       .reduce((s, t) => s + t.durationMs, 0),
   });
 
-  // Helper to populate normal playlists
   async function populate(pl, entries) {
     const pos = nKeysBetween(null, null, entries.length);
     const docs = await PlaylistItem.insertMany(
@@ -338,71 +340,64 @@ async function seed() {
     return docs;
   }
 
-  // 1. Late Night Architecture: 12 tracks including 1 exact dup (track[0]) + 1 version dup (track[32] shares ISRC with track[0])
+  // 1. Midnight Bollywood Techno (includes 1 exact dup + 1 ISRC version dup)
   await populate(plLateNight, [
-    { track: tracks[0], tagIds: [tagByName['deep-work']._id, tagByName['night-drive']._id] },
-    { track: tracks[2], tagIds: [tagByName['deep-work']._id] },
-    { track: tracks[4], tagIds: [tagByName['vinyl']._id] },
-    { track: tracks[6], tagIds: [tagByName['instrumental']._id] },
-    { track: tracks[16], tagIds: [tagByName['night-drive']._id] },
-    { track: tracks[19], tagIds: [tagByName['night-drive']._id] },
-    { track: tracks[20], tagIds: [tagByName['deep-work']._id, tagByName['instrumental']._id] },
-    { track: tracks[23], tagIds: [tagByName['deep-work']._id] },
-    { track: tracks[29], tagIds: [tagByName['vinyl']._id] },
-    { track: tracks[34], tagIds: [tagByName['night-drive']._id] },
-    { track: tracks[0], tagIds: [tagByName['night-drive']._id] }, // exact duplicate!
-    { track: tracks[32], tagIds: [tagByName['night-drive']._id] }, // ISRC version duplicate!
+    { track: tracks[0], tagIds: [tagByName.bollywood._id, tagByName['night-drive']._id] },
+    { track: tracks[2], tagIds: [tagByName.mashup._id] },
+    { track: tracks[7], tagIds: [tagByName.romantic._id] },
+    { track: tracks[11], tagIds: [tagByName['night-drive']._id] },
+    { track: tracks[19], tagIds: [tagByName.bollywood._id] },
+    { track: tracks[24], tagIds: [tagByName.romantic._id] },
+    { track: tracks[0], tagIds: [tagByName['night-drive']._id] }, // exact duplicate
+    { track: tracks[25], tagIds: [tagByName.club._id] }, // ISRC version duplicate
   ]);
 
-  // 2. Friday Night Roadtrip (Collaborative between Alex & Maya)
+  // 2. Desi Club Roadtrip (Collaborative)
   const roadtripItems = await populate(plRoadtrip, [
-    { track: tracks[1], user: alex, voteScore: 2 },
+    { track: tracks[3], user: alex, voteScore: 2 },
+    { track: tracks[4], user: maya, voteScore: 2 },
+    { track: tracks[5], user: alex, voteScore: 1 },
     { track: tracks[8], user: maya, voteScore: 1 },
-    { track: tracks[9], user: alex, voteScore: 2 },
-    { track: tracks[11], user: maya, voteScore: 0 },
-    { track: tracks[12], user: alex, voteScore: 1 },
-    { track: tracks[15], user: maya, voteScore: -1 },
-    { track: tracks[18], user: alex, voteScore: 1 },
-    { track: tracks[26], user: maya, voteScore: 2 },
-    { track: tracks[31], user: alex, voteScore: 0 },
-    { track: tracks[33], user: maya, voteScore: 1 },
+    { track: tracks[10], user: alex, voteScore: 0 },
+    { track: tracks[14], user: maya, voteScore: 2 },
+    { track: tracks[17], user: alex, voteScore: 1 },
+    { track: tracks[23], user: maya, voteScore: 1 },
   ]);
   await Vote.insertMany([
     { playlistItemId: roadtripItems[0]._id, userId: alex._id, value: 1 },
     { playlistItemId: roadtripItems[0]._id, userId: maya._id, value: 1 },
     { playlistItemId: roadtripItems[1]._id, userId: alex._id, value: 1 },
-    { playlistItemId: roadtripItems[5]._id, userId: alex._id, value: -1 },
   ]);
 
-  // 3. Cardio Pulse
-  await populate(plCardio, [
-    tracks[3], tracks[11], tracks[12], tracks[13], tracks[14], tracks[15], tracks[24], tracks[33],
+  // 3. High-BPM Bollywood Gym
+  await populate(plGym, [
+    tracks[4], tracks[6], tracks[9], tracks[12], tracks[16], tracks[17], tracks[22], tracks[23],
   ]);
 
-  // 4. Sunday Vinyl
-  await populate(plSunday, [
-    tracks[4], tracks[5], tracks[7], tracks[10], tracks[17], tracks[27], tracks[28], tracks[30],
+  // 4. Romantic Reprises
+  await populate(plRomantic, [
+    tracks[1], tracks[2], tracks[5], tracks[7], tracks[13], tracks[15], tracks[18], tracks[20], tracks[21], tracks[24],
   ]);
 
-  // Liked Songs (22 tracks) + saved albums/artists for Alex
-  const likedTracks = tracks.slice(0, 22);
+  // Liked Songs (18 tracks) + saved albums/artists
+  const likedTracks = tracks.slice(0, 18);
   await LibraryItem.insertMany([
     ...likedTracks.map((t, i) => ({
       userId: alex._id,
       itemType: 'track',
       itemId: t._id,
-      tagIds: i % 3 === 0 ? [tagByName['deep-work']._id] : i % 3 === 1 ? [tagByName['night-drive']._id] : [tagByName['vinyl']._id],
+      tagIds: i % 3 === 0 ? [tagByName.bollywood._id] : i % 3 === 1 ? [tagByName.club._id] : [tagByName.romantic._id],
       savedAt: new Date(Date.now() - i * 3600_000),
     })),
     { userId: alex._id, itemType: 'album', itemId: albums[0]._id },
     { userId: alex._id, itemType: 'album', itemId: albums[1]._id },
-    { userId: alex._id, itemType: 'album', itemId: albums[4]._id },
+    { userId: alex._id, itemType: 'album', itemId: albums[5]._id },
     { userId: alex._id, itemType: 'artist', itemId: artists[0]._id },
+    { userId: alex._id, itemType: 'artist', itemId: artists[1]._id },
     { userId: alex._id, itemType: 'artist', itemId: artists[2]._id },
-    { userId: alex._id, itemType: 'artist', itemId: artists[4]._id },
   ]);
 
-  // Active PlaybackSession for Alex
+  // Active PlaybackSession
   await PlaybackSession.create({
     userId: alex._id,
     current: { uid: 'seed-cur-1', ord: 0, track: toSnapshot(tracks[0]) },
@@ -410,15 +405,15 @@ async function seed() {
     isPlaying: false,
     context: { type: 'playlist', id: String(plLateNight._id), name: plLateNight.name },
     manualQueue: [
-      { uid: 'seed-mq-1', ord: 0, track: toSnapshot(tracks[12]) },
-      { uid: 'seed-mq-2', ord: 1, track: toSnapshot(tracks[18]) },
+      { uid: 'seed-mq-1', ord: 0, track: toSnapshot(tracks[5]) },
+      { uid: 'seed-mq-2', ord: 1, track: toSnapshot(tracks[13]) },
     ],
     contextQueue: [
       { uid: 'seed-cq-1', ord: 1, track: toSnapshot(tracks[2]) },
-      { uid: 'seed-cq-2', ord: 2, track: toSnapshot(tracks[4]) },
-      { uid: 'seed-cq-3', ord: 3, track: toSnapshot(tracks[6]) },
-      { uid: 'seed-cq-4', ord: 4, track: toSnapshot(tracks[16]) },
-      { uid: 'seed-cq-5', ord: 5, track: toSnapshot(tracks[20]) },
+      { uid: 'seed-cq-2', ord: 2, track: toSnapshot(tracks[7]) },
+      { uid: 'seed-cq-3', ord: 3, track: toSnapshot(tracks[11]) },
+      { uid: 'seed-cq-4', ord: 4, track: toSnapshot(tracks[19]) },
+      { uid: 'seed-cq-5', ord: 5, track: toSnapshot(tracks[24]) },
     ],
     played: [],
     shuffle: false,
@@ -426,30 +421,30 @@ async function seed() {
     version: 1,
   });
 
-  // QueueHistory snapshots for Alex
+  // QueueHistory snapshots
   await QueueHistory.insertMany([
     {
       userId: alex._id,
-      label: 'Thursday evening coding session',
-      contextName: 'Focus Flow (< 105 BPM)',
+      label: 'Friday night Bollywood drive',
+      contextName: 'Midnight Bollywood Techno',
       reason: 'manual',
-      tracks: [tracks[0], tracks[5], tracks[20], tracks[21], tracks[22], tracks[28]].map(toSnapshot),
+      tracks: [tracks[0], tracks[5], tracks[8], tracks[13], tracks[20]].map(toSnapshot),
       startedAt: new Date(Date.now() - 28 * 3600_000),
       endedAt: new Date(Date.now() - 26 * 3600_000),
     },
     {
       userId: alex._id,
-      label: 'Morning run warmup (auto-saved)',
-      contextName: 'Cardio Pulse',
+      label: 'Cardio party mix (auto-saved)',
+      contextName: 'High-BPM Bollywood Gym',
       reason: 'replaced',
-      tracks: [tracks[12], tracks[13], tracks[14], tracks[15], tracks[3]].map(toSnapshot),
+      tracks: [tracks[4], tracks[12], tracks[16], tracks[22], tracks[23]].map(toSnapshot),
       startedAt: new Date(Date.now() - 10 * 3600_000),
       endedAt: new Date(Date.now() - 9 * 3600_000),
     },
   ]);
 
   console.log(
-    `[seed] done! Users: alex / maya (password: demo1234) · Artists: ${artists.length} · Albums: ${albums.length} · Tracks: ${tracks.length} · Playlists: 6`
+    `[seed] Bollywood catalog seeded! Users: alex / maya (password: demo1234) · Artists: ${artists.length} · Albums: ${albums.length} · Tracks: ${tracks.length} · Playlists: 6`
   );
   await mongoose.disconnect();
 }

@@ -62,7 +62,7 @@ export function GlobalModals() {
 
   /* ───── 2. Create Folder ───── */
   const [folderName, setFolderName] = useState('');
-  const [folderColor, setFolderColor] = useState('#8B7CF6');
+  const [folderColor, setFolderColor] = useState('#3B82F6');
   const [folderBusy, setFolderBusy] = useState(false);
 
   useEffect(() => {
@@ -194,43 +194,43 @@ export function GlobalModals() {
               value={plName}
               onChange={(e) => setPlName(e.target.value)}
               placeholder="e.g. Late Night Focus"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0C0F] border border-white/10 text-sm text-[#F3F5F8] focus:outline-none focus:border-[#1ED760]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E11] border border-white/10 text-sm text-[#F3F4F6] focus:outline-none focus:border-[#3B82F6]"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#A1ABB8] mb-1.5">Description</label>
+            <label className="block text-xs font-medium text-[#9DA3AE] mb-1.5">Description</label>
             <textarea
               rows={2}
               value={plDesc}
               onChange={(e) => setPlDesc(e.target.value)}
               placeholder="Optional mood or context note"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0C0F] border border-white/10 text-sm text-[#F3F5F8] focus:outline-none focus:border-[#1ED760] resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E11] border border-white/10 text-sm text-[#F3F4F6] focus:outline-none focus:border-[#3B82F6] resize-none"
             />
           </div>
           <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] cursor-pointer">
             <div>
-              <p className="text-sm font-medium text-[#F3F5F8]">Collaborative Playlist</p>
-              <p className="text-xs text-[#748091]">Enable track voting &amp; collaborator invites</p>
+              <p className="text-sm font-medium text-[#F3F4F6]">Collaborative Playlist</p>
+              <p className="text-xs text-[#6B7280]">Enable track voting &amp; collaborator invites</p>
             </div>
             <input
               type="checkbox"
               checked={plCollab}
               onChange={(e) => setPlCollab(e.target.checked)}
-              className="accent-[#1ED760] w-4 h-4"
+              className="accent-[#3B82F6] w-4 h-4"
             />
           </label>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => closeModal('createPlaylist')}
-              className="px-4 py-2 rounded-xl text-sm text-[#A1ABB8] hover:text-white hover:bg-white/5"
+              className="px-4 py-2 rounded-xl text-sm text-[#9DA3AE] hover:text-white hover:bg-white/5"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={plBusy || !plName.trim()}
-              className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#1ED760] hover:bg-[#2EE570] text-[#07140C] disabled:opacity-50"
+              className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white disabled:opacity-50"
             >
               {plBusy ? 'Creating...' : 'Create'}
             </button>
@@ -253,13 +253,13 @@ export function GlobalModals() {
               value={folderName}
               onChange={(e) => setFolderName(e.target.value)}
               placeholder="e.g. Studio Sessions"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0C0F] border border-white/10 text-sm text-[#F3F5F8] focus:outline-none focus:border-[#8B7CF6]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E11] border border-white/10 text-sm text-[#F3F4F6] focus:outline-none focus:border-[#3B82F6]"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#A1ABB8] mb-2">Folder Accent</label>
+            <label className="block text-xs font-medium text-[#9DA3AE] mb-2">Folder Accent</label>
             <div className="flex gap-2.5">
-              {['#8B7CF6', '#1ED760', '#38BDF8', '#F472B6', '#FB923C', '#FACC15'].map((c) => (
+              {['#3B82F6', '#60A5FA', '#94A3B8', '#64748B', '#475569', '#818CF8'].map((c) => (
                 <button
                   key={c}
                   type="button"
@@ -271,13 +271,13 @@ export function GlobalModals() {
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => closeModal('createFolder')} className="px-4 py-2 rounded-xl text-sm text-[#A1ABB8] hover:text-white">
+            <button type="button" onClick={() => closeModal('createFolder')} className="px-4 py-2 rounded-xl text-sm text-[#9DA3AE] hover:text-white">
               Cancel
             </button>
             <button
               type="submit"
               disabled={folderBusy || !folderName.trim()}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold bg-[#8B7CF6] hover:bg-[#9E91F8] text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white disabled:opacity-50"
             >
               <FolderPlus size={15} />
               {folderBusy ? 'Creating...' : 'Create Folder'}
@@ -339,7 +339,7 @@ export function GlobalModals() {
               <button
                 type="button"
                 onClick={() => addTracksToPlaylist(dupConflict.playlistId, dupConflict.trackIds, 'skip')}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#1ED760] hover:bg-[#2EE570] text-[#07140C]"
+                className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white"
               >
                 Skip Duplicates
               </button>
@@ -357,10 +357,10 @@ export function GlobalModals() {
                 >
                   <Artwork cover={pl.cover} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-[#F3F5F8] truncate">{pl.name}</p>
-                    <p className="text-xs text-[#748091]">{pl.trackCount || 0} songs</p>
+                    <p className="text-sm font-medium text-[#F3F4F6] truncate">{pl.name}</p>
+                    <p className="text-xs text-[#6B7280]">{pl.trackCount || 0} songs</p>
                   </div>
-                  <ListPlus size={16} className="text-[#A1ABB8]" />
+                  <ListPlus size={16} className="text-[#9DA3AE]" />
                 </button>
               ))}
             </div>
@@ -371,7 +371,7 @@ export function GlobalModals() {
                 closeModal('addToPlaylist');
                 useUIStore.getState().openModal('createPlaylist', { trackIds });
               }}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-white/15 hover:border-[#1ED760]/60 text-sm text-[#A1ABB8] hover:text-[#1ED760] transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-white/15 hover:border-[#3B82F6]/60 text-sm text-[#9DA3AE] hover:text-[#60A5FA] transition-colors"
             >
               <Plus size={15} />
               New Playlist with Selected
@@ -402,12 +402,12 @@ export function GlobalModals() {
               value={newTagName}
               onChange={(e) => setNewTagName(e.target.value)}
               placeholder="New tag name (e.g. late-coding)"
-              className="flex-1 px-3.5 py-2 rounded-xl bg-[#0A0C0F] border border-white/10 text-sm text-[#F3F5F8] focus:outline-none focus:border-[#8B7CF6]"
+              className="flex-1 px-3.5 py-2 rounded-xl bg-[#0D0E11] border border-white/10 text-sm text-[#F3F4F6] focus:outline-none focus:border-[#3B82F6]"
             />
             <button
               type="submit"
               disabled={!newTagName.trim()}
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#8B7CF6] hover:bg-[#9E91F8] text-white disabled:opacity-40"
+              className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white disabled:opacity-40"
             >
               Add
             </button>
@@ -432,14 +432,14 @@ export function GlobalModals() {
                     className="flex items-center gap-2.5 flex-1 text-left"
                   >
                     <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: tag.color }} />
-                    <span className="text-sm font-medium text-[#F3F5F8]">#{tag.name}</span>
-                    {modals.tagEditor && active && <Check size={15} className="text-[#1ED760] ml-auto" />}
+                    <span className="text-sm font-medium text-[#F3F4F6]">#{tag.name}</span>
+                    {modals.tagEditor && active && <Check size={15} className="text-[#3B82F6] ml-auto" />}
                   </button>
                   {!modals.tagEditor && (
                     <button
                       type="button"
                       onClick={() => deleteTag(tag._id)}
-                      className="p-1.5 rounded-lg text-[#748091] hover:text-[#F43F5E] hover:bg-white/5"
+                      className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#D96B78] hover:bg-white/5"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -448,19 +448,19 @@ export function GlobalModals() {
               );
             })}
             {!lib?.tags?.length && (
-              <p className="text-xs text-center text-[#748091] py-6">No tags yet. Create your first tag above.</p>
+              <p className="text-xs text-center text-[#6B7280] py-6">No tags yet. Create your first tag above.</p>
             )}
           </div>
 
           {modals.tagEditor && (
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => closeModal('tagEditor')} className="px-4 py-2 rounded-xl text-sm text-[#A1ABB8] hover:text-white">
+              <button type="button" onClick={() => closeModal('tagEditor')} className="px-4 py-2 rounded-xl text-sm text-[#9DA3AE] hover:text-white">
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={applyTagSelection}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold bg-[#1ED760] hover:bg-[#2EE570] text-[#07140C]"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white"
               >
                 <TagIcon size={14} />
                 Save Tags
@@ -478,9 +478,9 @@ export function GlobalModals() {
         description={`You have ${manualQueueCount} hand-picked track${manualQueueCount === 1 ? '' : 's'} in Up Next. Playing “${pendingReplace?.contextMeta?.name || 'this selection'}” would normally clear them.`}
       >
         <div className="space-y-4">
-          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#8B7CF6]/12 border border-[#8B7CF6]/30">
-            <ShieldAlert size={18} className="text-[#A78BFA] shrink-0 mt-0.5" />
-            <p className="text-xs text-[#C4B5FD] leading-relaxed">
+          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#1E293B]/70 border border-[#3B82F6]/30">
+            <ShieldAlert size={18} className="text-[#93C5FD] shrink-0 mt-0.5" />
+            <p className="text-xs text-[#D1D5DB] leading-relaxed">
               Queue Protection prevents accidental session loss. You can keep your Up Next songs or archive them to Queue History before switching.
             </p>
           </div>
@@ -488,21 +488,21 @@ export function GlobalModals() {
             <button
               type="button"
               onClick={() => resolvePendingReplace('keep')}
-              className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#1ED760] hover:bg-[#2EE570] text-[#07140C] text-center"
+              className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white text-center"
             >
               Keep Up Next &amp; Play New Selection
             </button>
             <button
               type="button"
               onClick={() => resolvePendingReplace('saveAndReplace')}
-              className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#8B7CF6]/20 hover:bg-[#8B7CF6]/30 text-[#DDD6FE] border border-[#8B7CF6]/35"
+              className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#1E293B] hover:bg-[#273549] text-[#93C5FD] border border-[#3B82F6]/35"
             >
               Save Queue to History &amp; Replace
             </button>
             <button
               type="button"
               onClick={() => resolvePendingReplace('replace')}
-              className="w-full py-2.5 px-4 rounded-xl text-sm font-medium bg-white/[0.05] hover:bg-[#F43F5E]/20 text-[#A1ABB8] hover:text-[#FDA4AF]"
+              className="w-full py-2.5 px-4 rounded-xl text-sm font-medium bg-white/[0.05] hover:bg-[#D96B78]/20 text-[#9CA3B2] hover:text-[#F3A5AE]"
             >
               Replace Queue Anyway
             </button>
