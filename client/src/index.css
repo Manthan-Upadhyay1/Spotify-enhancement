@@ -1,0 +1,99 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/manrope';
+@import 'tailwindcss';
+
+:root {
+  --bg-canvas: #0a0c0f;
+  --bg-surface-1: #12151b;
+  --bg-surface-2: #181c24;
+  --bg-surface-3: #212733;
+  --border-hairline: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --accent-emerald: #1ed760;
+  --accent-emerald-hover: #2ee570;
+  --accent-smart: #8b7cf6;
+  --accent-queue: #38bdf8;
+  --accent-warn: #f59e0b;
+  --accent-danger: #f43f5e;
+  --text-primary: #f3f5f8;
+  --text-secondary: #a1abb8;
+  --text-muted: #748091;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Manrope Variable', 'Inter Variable', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Refined dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Studio card & glass helpers */
+.studio-panel {
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+}
+
+.studio-glass {
+  background: rgba(24, 28, 36, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@keyframes eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar-1 {
+  animation: eq-bounce 0.85s ease-in-out infinite;
+}
+.eq-bar-2 {
+  animation: eq-bounce 0.65s ease-in-out 0.15s infinite;
+}
+.eq-bar-3 {
+  animation: eq-bounce 0.95s ease-in-out 0.3s infinite;
+}

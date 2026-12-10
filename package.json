@@ -1,0 +1,16 @@
+{
+  "name": "resonance",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Resonance - a Spotify UX enhancement prototype (Smart Library & Intelligent Queue) built with the MERN stack + GSAP",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "seed": "npm run seed --prefix server",
+    "dev": "concurrently -n api,web -c green,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

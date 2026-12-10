@@ -1,0 +1,8 @@
+node_modules/
+.data/
+.env
+server/.env
+server/media/*.wav
+server/media/*.mp3
+client/dist/
+.DS_Store
