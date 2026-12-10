@@ -3,6 +3,5 @@ node_modules/
 .env
 server/.env
 server/media/*.wav
-server/media/*.mp3
 client/dist/
 .DS_Store
